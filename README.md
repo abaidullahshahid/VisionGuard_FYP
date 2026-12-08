@@ -1,9 +1,5 @@
 # VisionGuard — Smart Workplace Safety Management System
 
-Final Year Project, Department of Software Engineering, FAST-NUCES Chiniot-Faisalabad.
-Team: Abaidullah Shahid (22F-3732), Adnan Hussain (22F-3696), Maliha Munir (22F-3647).
-Supervisor: Saqib Ameer.
-
 VisionGuard watches workplace cameras with computer vision, detects missing PPE
 (helmet, safety vest, gloves) and entry into restricted areas, records each
 violation as an incident with a snapshot, and alerts safety officers in the app
