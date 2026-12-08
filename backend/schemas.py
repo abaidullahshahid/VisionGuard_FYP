@@ -71,6 +71,11 @@ class LocationCreate(BaseModel):
     zone: str
     department: str
 
+class LocationUpdate(BaseModel):
+    name: Optional[str] = None
+    zone: Optional[str] = None
+    department: Optional[str] = None
+
 class LocationOut(BaseModel):
     id: int
     name: str
@@ -143,6 +148,10 @@ class SafetyRuleCreate(BaseModel):
     ppe_types: Optional[List[str]] = None
     is_restricted_area: bool = False
     severity_level: str = "High"
+
+class SafetyRuleUpdate(BaseModel):
+    ppe_type: Optional[str] = None
+    severity_level: Optional[str] = None
 
 class SafetyRuleBatchCreate(BaseModel):
     """Several PPE items for one location, e.g. Helmet + Safety Vest."""

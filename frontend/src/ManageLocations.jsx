@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { API_BASE } from "./api";
@@ -15,6 +15,9 @@ export default function ManageLocations() {
   const [assignments, setAssignments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const formRef = useRef(null);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [form, setForm] = useState({ name:"", zone:"", department:"" });
@@ -26,6 +29,24 @@ export default function ManageLocations() {
   const [locationSearch, setLocationSearch] = useState("");
 
   useEffect(() => { if (!token) navigate("/login"); fetchData(); }, []);
+
+  useEffect(() => {
+    if (editingId !== null) formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [editingId]);
+
+  const closeForm = () => {
+    setShowForm(false);
+    setEditingId(null);
+    setForm({ name:"", zone:"", department:"" });
+  };
+
+  const handleEdit = (location) => {
+    setEditingId(location.id);
+    setForm({ name: location.name, zone: location.zone || "", department: location.department || "" });
+    setShowForm(true);
+    setError("");
+    setSuccess("");
+  };
 
   const authHeaders = { headers: { Authorization: `Bearer ${token}` } };
 
@@ -46,16 +67,27 @@ export default function ManageLocations() {
 
   const handleAdd = async (e) => {
     e.preventDefault(); setError(""); setSuccess("");
+    if (saving) return;
+    const body = { name: form.name.trim(), zone: form.zone.trim(), department: form.department.trim() };
+    if (!body.name || !body.zone || !body.department) {
+      setError("Location name, zone and department are required.");
+      return;
+    }
+    setSaving(true);
     try {
-      await axios.post(`${API_BASE}/admin/locations`, {
-        name: form.name.trim(),
-        zone: form.zone.trim(),
-        department: form.department.trim(),
-      }, authHeaders);
-      setSuccess("Location added!"); setShowForm(false);
-      setForm({ name:"", zone:"", department:"" }); fetchData();
+      if (editingId !== null) {
+        await axios.patch(`${API_BASE}/admin/locations/${editingId}`, body, authHeaders);
+      } else {
+        await axios.post(`${API_BASE}/admin/locations`, body, authHeaders);
+      }
+      setSuccess(editingId !== null ? "Location updated!" : "Location added!");
+      closeForm();
+      await fetchData();
     } catch (err) {
-      setError(err.response?.data?.detail || "Failed to add location.");
+      const detail = err.response?.data?.detail;
+      setError(Array.isArray(detail) ? detail.map(item => item.msg).join(" ") : detail || "Failed to save location.");
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -113,6 +145,7 @@ export default function ManageLocations() {
     if (!window.confirm("Delete this location?")) return;
     try {
       await axios.delete(`${API_BASE}/admin/locations/${id}`, authHeaders);
+      if (editingId === id) closeForm();
       setSuccess("Location deleted."); fetchData();
     } catch (err) { setError(err.response?.data?.detail || "Cannot delete this location."); }
   };
@@ -139,7 +172,7 @@ export default function ManageLocations() {
             <div className="topbar-title">Manage Locations</div>
             <div className="dashboard-subtitle">Organize monitored zones and assign workers to workplaces.</div>
           </div>
-          <button className="btn btn-primary" onClick={() => { setShowForm(!showForm); setError(""); setSuccess(""); }}>
+          <button className="btn btn-primary" disabled={saving} onClick={() => { if (showForm) closeForm(); else setShowForm(true); setError(""); setSuccess(""); }}>
             {showForm ? <><Icon name="x" size={16} /> Cancel</> : <><Icon name="plus" size={16} /> Add Location</>}
           </button>
         </div>
@@ -148,8 +181,8 @@ export default function ManageLocations() {
         {success && <div className="alert alert-success">{success}</div>}
 
         {showForm && (
-          <div className="content-section" style={{marginBottom:28}}>
-            <h2 className="section-title">Add New Location</h2>
+          <div ref={formRef} className="content-section" style={{marginBottom:28}}>
+            <h2 className="section-title">{editingId !== null ? "Edit Location" : "Add New Location"}</h2>
             <form onSubmit={handleAdd}>
               <div className="form-grid">
                 <div className="form-group">
@@ -166,7 +199,7 @@ export default function ManageLocations() {
                 </div>
               </div>
               <div style={{marginTop:20}}>
-                <button type="submit" className="btn btn-primary"><Icon name="plus" size={16} /> Add Location</button>
+                <button type="submit" className="btn btn-primary" disabled={saving}><Icon name={editingId !== null ? "check" : "plus"} size={16} /> {saving ? "Saving..." : editingId !== null ? "Save Changes" : "Add Location"}</button>
               </div>
             </form>
           </div>
@@ -312,7 +345,10 @@ export default function ManageLocations() {
                       <td><span className="badge badge-blue">{loc.zone}</span></td>
                       <td style={{color:"var(--text2)"}}>{loc.department}</td>
                       <td><span className="badge badge-green">{assignedCount}</span></td>
-                      <td><button className="btn btn-danger btn-sm" onClick={() => handleDelete(loc.id)}><Icon name="trash" size={14} /> Delete</button></td>
+                      <td>
+                        <button type="button" className="btn btn-ghost btn-sm" disabled={saving} onClick={() => handleEdit(loc)}>Edit</button>{" "}
+                        <button className="btn btn-danger btn-sm" disabled={saving} onClick={() => handleDelete(loc.id)}><Icon name="trash" size={14} /> Delete</button>
+                      </td>
                     </tr>
                   );
                 })}

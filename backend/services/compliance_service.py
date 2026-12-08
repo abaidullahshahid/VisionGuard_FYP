@@ -21,7 +21,8 @@ import logging
 import threading
 from typing import Iterable, List, Optional
 
-from sqlalchemy.orm import Session
+from sqlalchemy import func
+from sqlalchemy.orm import Session, joinedload
 
 import models
 
@@ -260,8 +261,13 @@ def filtered_records(
     location_id: Optional[int] = None,
     date_from: Optional[datetime.date] = None,
     date_to: Optional[datetime.date] = None,
+    department: Optional[str] = None,
 ) -> List[models.ComplianceRecord]:
     query = db.query(models.ComplianceRecord)
+    if department:
+        query = query.join(models.Location).filter(
+            func.lower(models.Location.department) == department.strip().lower(),
+        )
     if status:
         query = query.filter(models.ComplianceRecord.status == status)
     if location_id is not None:
@@ -329,6 +335,105 @@ def records_csv(records: List[models.ComplianceRecord]) -> str:
             record.officer.name if record.officer else "",
             reviewed.astimezone(local_tz()).strftime("%Y-%m-%d %H:%M") if reviewed else "",
         )])
+    return buffer.getvalue()
+
+
+ANALYTICS_COLUMNS = {
+    "incidents": "Recorded incidents",
+    "ppe_incidents": "PPE violation incidents",
+    "helmet": "Incidents missing helmet",
+    "vest": "Incidents missing safety vest",
+    "gloves": "Incidents missing gloves",
+    "uncategorized_ppe": "PPE incidents without a supported missing-item category",
+    "restricted": "Restricted-area violation incidents",
+    "other_incidents": "Other incidents",
+    "compliance_records": "Incident-based compliance records",
+    "compliant": "Compliant records",
+    "pending": "Pending records",
+    "non_compliant": "Non-compliant records",
+    "other_status": "Other status records",
+    "officer_overrides": "Officer-set status records",
+}
+
+
+def analytics_rows(
+    db: Session, *, location_id: Optional[int] = None, department: Optional[str] = None,
+    date_from: Optional[datetime.date] = None, date_to: Optional[datetime.date] = None,
+) -> List[dict]:
+    """Count stored incidents and compliance records by local day and location."""
+
+    groups = {}
+
+    def group(day, place_id, place):
+        key = (day, place_id)
+        if key not in groups:
+            groups[key] = {
+                "date": day.isoformat(), "location_id": place_id,
+                "location": place.name if place else "Unknown",
+                "department": (place.department or "") if place else "",
+                **{metric: 0 for metric in ANALYTICS_COLUMNS},
+            }
+        return groups[key]
+
+    def in_range(day):
+        return day is not None and (date_from is None or day >= date_from) and (date_to is None or day <= date_to)
+
+    incidents = db.query(models.Incident).options(joinedload(models.Incident.location_rel))
+    if location_id is not None:
+        incidents = incidents.filter(models.Incident.location_id == location_id)
+    if department:
+        incidents = incidents.join(models.Location).filter(
+            func.lower(models.Location.department) == department.strip().lower(),
+        )
+    if date_from:
+        start = datetime.datetime.combine(date_from, datetime.time.min, tzinfo=local_tz())
+        incidents = incidents.filter(models.Incident.detected_at >= start)
+    if date_to:
+        end = datetime.datetime.combine(date_to, datetime.time.max, tzinfo=local_tz())
+        incidents = incidents.filter(models.Incident.detected_at <= end)
+    for incident in incidents.all():
+        day = local_day(incident.detected_at)
+        if not in_range(day):
+            continue
+        row = group(day, incident.location_id, incident.location_rel)
+        row["incidents"] += 1
+        if incident.violation_type == "PPE_VIOLATION":
+            row["ppe_incidents"] += 1
+            items = {str(item).strip().lower().replace(" ", "_") for item in (incident.missing_items or [])}
+            if "safety_vest" in items:
+                items.add("vest")
+            supported = items & {"helmet", "vest", "gloves"}
+            for item in supported:
+                row[item] += 1
+            if not supported:
+                row["uncategorized_ppe"] += 1
+        elif incident.violation_type == "RESTRICTED_ZONE_VIOLATION":
+            row["restricted"] += 1
+        else:
+            row["other_incidents"] += 1
+
+    # Apply date bounds below to include legacy records with only a timestamp.
+    records = filtered_records(db, location_id=location_id, department=department)
+    for record in records:
+        day = record.record_date or local_day(record.date)
+        if not in_range(day):
+            continue
+        row = group(day, record.location_id, record.location)
+        row["compliance_records"] += 1
+        status_key = {"compliant": "compliant", "pending": "pending", "non-compliant": "non_compliant"}.get(record.status, "other_status")
+        row[status_key] += 1
+        if record.status_source == "officer":
+            row["officer_overrides"] += 1
+    return sorted(groups.values(), key=lambda row: (row["date"], row["location"], row["location_id"] or 0))
+
+
+def analytics_csv(rows: List[dict]) -> str:
+    buffer = io.StringIO()
+    writer = csv.writer(buffer)
+    writer.writerow(("Date (server local)", "Location ID", "Location", "Department", *ANALYTICS_COLUMNS.values()))
+    for row in rows:
+        values = (row["date"], row["location_id"], row["location"], row["department"], *(row[key] for key in ANALYTICS_COLUMNS))
+        writer.writerow([_cell(value) for value in values])
     return buffer.getvalue()
 
 

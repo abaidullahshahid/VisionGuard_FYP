@@ -1,0 +1,109 @@
+VISIONGUARD - DEVELOPER-CONFIRMED MANUAL TEST REPORT
+
+Evidence source: explicit confirmation from the project developer in the reorganization request.
+These tests were performed/confirmed by the developer, not observed or rerun by the assistant.
+Individual execution dates, hardware, browser versions and screenshots were not supplied.
+Steps below describe the confirmed scenario; they do not add unreported measurements.
+
+MT-01 | Assigned location appears | UC-14
+Steps: Open the assigned-locations view for a worker with an assigned location.
+Expected: The assigned location appears.
+Actual: Developer confirmed that the assigned location appeared.
+Status: Pass (developer-confirmed).
+
+MT-02 | Correct location details | UC-14
+Steps: Open the details of the worker's assigned location.
+Expected: The displayed location details are correct.
+Actual: Developer confirmed that the location details were correct.
+Status: Pass (developer-confirmed).
+
+MT-03 | Unassigned locations hidden | UC-14
+Steps: View the worker's locations when other locations are not assigned to that worker.
+Expected: Unassigned locations are hidden.
+Actual: Developer confirmed that unassigned locations were hidden.
+Status: Pass (developer-confirmed).
+
+MT-04 | Removed assignment disappears | UC-14
+Steps: Remove a worker-location assignment and inspect the worker's assigned locations.
+Expected: The removed assignment no longer appears.
+Actual: Developer confirmed that the removed assignment disappeared.
+Status: Pass (developer-confirmed).
+
+MT-05 | Webcam monitoring | UC-06 / UC-10
+Steps: Start monitoring with a webcam source.
+Expected: Webcam monitoring operates.
+Actual: Developer confirmed that webcam monitoring passed.
+Status: Pass (developer-confirmed).
+
+MT-06 | Video file monitoring | UC-06 / UC-10
+Steps: Start monitoring with a video-file source.
+Expected: Video-file monitoring operates.
+Actual: Developer confirmed that video-file monitoring passed.
+Status: Pass (developer-confirmed).
+
+MT-07 | Helmet violation detection | UC-07
+Steps: Present a helmet-violation scenario during monitoring.
+Expected: The helmet violation is detected.
+Actual: Developer confirmed that helmet violation detection passed.
+Status: Pass (developer-confirmed).
+
+MT-08 | Vest violation detection | UC-07
+Steps: Present a safety-vest-violation scenario during monitoring.
+Expected: The vest violation is detected.
+Actual: Developer confirmed that vest violation detection passed.
+Status: Pass (developer-confirmed).
+
+MT-09 | Glove violation detection | UC-07
+Steps: Present a glove-violation scenario during monitoring.
+Expected: The glove violation is detected.
+Actual: Developer confirmed that glove violation detection passed.
+Status: Pass (developer-confirmed).
+
+MT-10 | Restricted-zone violation detection | UC-07
+Steps: Present an entry into a configured restricted zone during monitoring.
+Expected: The restricted-zone violation is detected.
+Actual: Developer confirmed that restricted-zone violation detection passed.
+Status: Pass (developer-confirmed).
+
+MT-11 | Camera switching | UC-10
+Steps: Switch the camera being monitored.
+Expected: Monitoring switches to the selected camera.
+Actual: Developer confirmed that camera switching passed.
+Status: Pass (developer-confirmed).
+
+MT-12 | Stop monitoring | UC-10
+Steps: Stop an active monitoring session.
+Expected: Monitoring stops.
+Actual: Developer confirmed that stopping monitoring passed.
+Status: Pass (developer-confirmed).
+
+MT-13 | Automatic incident recording | UC-08
+Steps: Observe incident recording following a detected violation.
+Expected: An incident is recorded automatically.
+Actual: Developer confirmed that automatic incident recording passed.
+Status: Pass (developer-confirmed).
+
+MT-14 | Incident evidence display | UC-12
+Steps: Open the evidence for a recorded incident.
+Expected: Incident evidence is displayed.
+Actual: Developer confirmed that incident evidence display passed.
+Status: Pass (developer-confirmed).
+
+MT-15 | Safety Officer notification | UC-09
+Steps: Observe the Safety Officer notification for a violation/incident.
+Expected: The Safety Officer receives a notification.
+Actual: Developer confirmed that the Safety Officer notification passed.
+Status: Pass (developer-confirmed).
+
+MT-16 | Worker notification | UC-09
+Steps: Observe the relevant worker's violation/incident notification.
+Expected: The worker receives a notification.
+Actual: Developer confirmed that the worker notification passed.
+Status: Pass (developer-confirmed).
+
+TOTALS
+Manual test cases: 16
+Developer-confirmed passed: 16
+Failed: 0
+Blocked: 0
+No automated assertion counts or model accuracy/performance measurements are inferred from these confirmations.

@@ -21,8 +21,12 @@ const emptyFilters = {
   status: "",
   incidentType: "",
   camera: "",
+  locationId: "",
+  department: "",
   dateFrom: "",
   dateTo: "",
+  sortBy: "date",
+  sortOrder: "desc",
 };
 
 function toBoundary(dateValue, endOfDay = false) {
@@ -33,6 +37,25 @@ function toBoundary(dateValue, endOfDay = false) {
 
 function incidentIdentifier(incident) {
   return incident.incident_id || incident.id;
+}
+
+function reportParams(filters) {
+  const params = { sort_by: filters.sortBy, sort_order: filters.sortOrder };
+  if (filters.severity) params.severity = filters.severity;
+  if (filters.status) params.status = filters.status;
+  if (filters.incidentType) params.incident_type = filters.incidentType;
+  if (filters.camera) params.camera = filters.camera;
+  if (filters.locationId) params.location_id = filters.locationId;
+  if (filters.department) params.department = filters.department;
+  if (filters.dateFrom) params.date_from = toBoundary(filters.dateFrom);
+  if (filters.dateTo) params.date_to = toBoundary(filters.dateTo, true);
+  return params;
+}
+
+function validateReportDates(filters) {
+  if (filters.dateFrom && filters.dateTo && filters.dateFrom > filters.dateTo) {
+    throw new Error("From date must be on or before To date.");
+  }
 }
 
 function EvidenceImage({ incident, thumbnail = false }) {
@@ -95,6 +118,9 @@ export default function ViewIncidents() {
   const navigate = useNavigate();
   const [incidents, setIncidents] = useState([]);
   const [cameras, setCameras] = useState([]);
+  const [locations, setLocations] = useState([]);
+  const [exporting, setExporting] = useState(false);
+  const requestSequence = useRef(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -109,22 +135,22 @@ export default function ViewIncidents() {
   const [deleting, setDeleting] = useState(false);
 
   const fetchIncidents = useCallback(async (nextFilters, showLoading = true) => {
+    const requestId = ++requestSequence.current;
     if (showLoading) setLoading(true);
     setError("");
     try {
-      const params = {};
-      if (nextFilters.severity) params.severity = nextFilters.severity;
-      if (nextFilters.status) params.status = nextFilters.status;
-      if (nextFilters.incidentType) params.incident_type = nextFilters.incidentType;
-      if (nextFilters.camera) params.camera = nextFilters.camera;
-      if (nextFilters.dateFrom) params.date_from = toBoundary(nextFilters.dateFrom);
-      if (nextFilters.dateTo) params.date_to = toBoundary(nextFilters.dateTo, true);
-      const response = await api.get("/officer/incidents", { params });
-      setIncidents(response.data || []);
+      validateReportDates(nextFilters);
+      const response = await api.get("/officer/incidents", { params: reportParams(nextFilters) });
+      if (requestId === requestSequence.current) setIncidents(response.data || []);
     } catch (requestError) {
-      setError(apiErrorMessage(requestError, "Failed to load incidents.", navigate));
+      if (requestId === requestSequence.current) {
+        setIncidents([]);
+        setError(requestError.response || requestError.request
+          ? apiErrorMessage(requestError, "Failed to load incidents.", navigate)
+          : requestError.message);
+      }
     } finally {
-      if (showLoading) setLoading(false);
+      if (requestId === requestSequence.current) setLoading(false);
     }
   }, [navigate]);
 
@@ -134,18 +160,21 @@ export default function ViewIncidents() {
       return;
     }
     const loadPage = async () => {
+      const requestId = ++requestSequence.current;
       setLoading(true);
       try {
-        const [incidentResponse, cameraResponse] = await Promise.all([
+        const [incidentResponse, cameraResponse, locationResponse] = await Promise.all([
           api.get("/officer/incidents"),
           api.get("/officer/cameras"),
+          api.get("/officer/locations"),
         ]);
-        setIncidents(incidentResponse.data || []);
+        if (requestId === requestSequence.current) setIncidents(incidentResponse.data || []);
         setCameras(cameraResponse.data || []);
+        setLocations(locationResponse.data || []);
       } catch (requestError) {
-        setError(apiErrorMessage(requestError, "Failed to load incidents.", navigate));
+        if (requestId === requestSequence.current) setError(apiErrorMessage(requestError, "Failed to load incidents.", navigate));
       } finally {
-        setLoading(false);
+        if (requestId === requestSequence.current) setLoading(false);
       }
     };
     loadPage();
@@ -171,7 +200,41 @@ export default function ViewIncidents() {
     fetchIncidents(emptyFilters);
   };
 
-  const filtersActive = Object.values(filters).some(Boolean);
+  const filtersActive = Object.entries(filters).some(([key, value]) => !["sortBy", "sortOrder"].includes(key) && Boolean(value));
+  const departments = [...new Set(locations.map(location => location.department).filter(Boolean))].sort();
+
+  const exportCsv = async () => {
+    setExporting(true);
+    setError("");
+    setSuccess("");
+    try {
+      validateReportDates(filters);
+      const response = await api.get("/officer/incidents/export", {
+        params: reportParams(filters), responseType: "blob",
+      });
+      const disposition = response.headers?.["content-disposition"] || "";
+      const filename = disposition.match(/filename="([^"]+)"/)?.[1] || "visionguard-incidents.csv";
+      const url = window.URL.createObjectURL(new Blob([response.data], { type: "text/csv" }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+      setSuccess(`Exported incident report to ${filename}.`);
+    } catch (requestError) {
+      // Download errors arrive as blobs, including FastAPI validation errors.
+      if (requestError.response?.data instanceof Blob) {
+        try { requestError.response.data = JSON.parse(await requestError.response.data.text()); } catch {}
+      }
+      setError(requestError.response || requestError.request
+        ? apiErrorMessage(requestError, "Could not export the CSV file.", navigate)
+        : requestError.message);
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const runDelete = async (request, fallback, deletedIds) => {
     setDeleting(true);
@@ -300,14 +363,16 @@ export default function ViewIncidents() {
             <div className="topbar-title">Safety Incidents</div>
             <div className="dashboard-subtitle">Review AI detections, evidence, and incident response progress.</div>
           </div>
-          <span className="topbar-badge"><Icon name="alert" size={16} /> Incident register</span>
+          <button type="button" className="btn btn-primary btn-sm" onClick={exportCsv} disabled={exporting || loading || deleting}>
+            <Icon name="clipboard" size={16} /> {exporting ? "Exporting..." : "Export CSV"}
+          </button>
         </div>
 
         <section className="content-section filter-section">
           <div className="section-heading">
             <div>
               <h2 className="section-title">Filter Incidents</h2>
-              <p>Filter the live incident register using backend-supported fields.</p>
+              <p>Filters and sorting also apply to the CSV export.</p>
             </div>
           </div>
           <div className="filter-grid incident-filter-grid">
@@ -363,12 +428,53 @@ export default function ViewIncidents() {
               />
             </div>
             <div className="form-group">
+              <label className="form-label" htmlFor="incident-location">Location</label>
+              <SelectMenu
+                id="incident-location"
+                value={filters.locationId}
+                options={[{ value: "", label: "All locations" }, ...locations.map(location => ({ value: String(location.id), label: location.name }))]}
+                onChange={(value) => handleFilterChange("locationId", value)}
+              />
+            </div>
+            <div className="form-group">
+              <label className="form-label" htmlFor="incident-department">Department</label>
+              <SelectMenu
+                id="incident-department"
+                value={filters.department}
+                options={[{ value: "", label: "All departments" }, ...departments.map(department => ({ value: department, label: department }))]}
+                onChange={(value) => handleFilterChange("department", value)}
+              />
+            </div>
+            <div className="form-group">
               <label className="form-label" htmlFor="incident-from">From</label>
               <input id="incident-from" type="date" className="form-input" value={filters.dateFrom} onChange={(event) => handleFilterChange("dateFrom", event.target.value)} />
             </div>
             <div className="form-group">
               <label className="form-label" htmlFor="incident-to">To</label>
               <input id="incident-to" type="date" className="form-input" value={filters.dateTo} onChange={(event) => handleFilterChange("dateTo", event.target.value)} />
+            </div>
+            <div className="form-group">
+              <label className="form-label" htmlFor="incident-sort">Sort By</label>
+              <SelectMenu
+                id="incident-sort"
+                value={filters.sortBy}
+                options={[
+                  { value: "date", label: "Date" },
+                  { value: "location", label: "Location" },
+                  { value: "violation_type", label: "Violation type" },
+                  { value: "severity", label: "Severity" },
+                ]}
+                onChange={(value) => handleFilterChange("sortBy", value)}
+              />
+            </div>
+            <div className="form-group">
+              <label className="form-label" htmlFor="incident-sort-order">Sort Order</label>
+              <SelectMenu
+                id="incident-sort-order"
+                value={filters.sortOrder}
+                options={[{ value: "asc", label: "Ascending" }, { value: "desc", label: "Descending" }]}
+                onChange={(value) => handleFilterChange("sortOrder", value)}
+              />
             </div>
             <button type="button" className="btn btn-ghost filter-clear" onClick={clearFilters}>
               <Icon name="x" size={15} /> Clear Filters

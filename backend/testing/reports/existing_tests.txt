@@ -1,0 +1,2174 @@
+VISIONGUARD - EXISTING FUNCTIONAL TEST RESULTS
+Execution date (Asia/Karachi): 2026-12-08T14:07:15.793986+05:00
+Environment: Python 3.13; pytest NOT INSTALLED; httpx 0.28.1 installed.
+Existing scripts executed directly, with assertion tracing for reporting; no pytest discovery.
+No application or existing test files were changed. No dependencies installed or failures fixed.
+
+ISOLATION
+Each script used a fresh process. DATABASE_URL=sqlite:// was set before application imports.
+Only in-memory SQLite engines allowed; script-specific fixtures and get_db overrides retained.
+Importing main was blocked; compliance scheduler start was disabled.
+Real SMTP constructors and external socket connections were blocked.
+Only socket._fallback_socketpair's internal Windows asyncio connection was permitted.
+Existing email-capture transports and simulated email failures ran as written.
+Evidence roots were redirected to disposable test storage; writes/deletes restricted to it.
+OpenCV writes/captures allowed only inside temporary storage; no real camera or YOLO model ran.
+Bytecode writes disabled. Existing project database and evidence were not used.
+
+COUNTING
+Individual cases below are existing assert source locations, named function:L<line>.
+Repeated loop/helper evaluations are aggregated per source location and show their evaluation count.
+Expected predicates are copied from the original assertions, not newly invented tests.
+Pass means the original assertion completed; no pass is inferred for unexecuted checks.
+Optional PostgreSQL assertion sites are Blocked; one configured-data audit entry point is Blocked.
+Excluded manual/non-functional scripts do not contribute to totals.
+
+FINAL SUMMARY (latest execution of each script)
+Script | Passed | Failed | Blocked | Expected / Actual
+test_workflows.py | 67 | 0 | 0 | Expected: existing assertions succeed; Actual: 67 assertions succeeded
+test_rules_and_deletes.py | 32 | 0 | 0 | Expected: existing assertions succeed; Actual: 32 assertions succeeded
+test_password_reset.py | 22 | 0 | 0 | Expected: existing assertions succeed; Actual: 22 assertions succeeded
+test_compliance_alerts.py | 85 | 0 | 0 | Expected: existing assertions succeed; Actual: 85 assertions succeeded
+test_ppe_rules.py | 48 | 0 | 0 | Expected: existing assertions succeed; Actual: 48 assertions succeeded
+test_restricted_zones.py | 65 | 0 | 3 | Expected: existing assertions succeed; Actual: 65 assertions succeeded, 3 optional PostgreSQL checks not executed
+test_incident_persistence.py | 87 | 0 | 5 | Expected: existing assertions succeed; Actual: 87 assertions succeeded, 5 optional PostgreSQL checks not executed
+test_glove_visibility.py | 8 | 0 | 0 | Expected: existing assertions succeed; Actual: 8 assertions succeeded
+test_event_guard.py | 19 | 0 | 0 | Expected: existing assertions succeed; Actual: 19 assertions succeeded
+test_release_audit.py | 0 | 0 | 1 | Expected: configured-data integrity audit; Actual: not run because it requires existing database/evidence.
+
+TOTAL EXECUTED: 433
+PASSED: 433
+FAILED: 0
+BLOCKED: 9
+TOTAL IDENTIFIED: 442
+
+RUNNER NOTES
+Initial network guard blocked Windows asyncio socketpair; API assertions were not reached.
+PermissionError in temporary fixture setup/cleanup was a runner/environment block, not an application test failure.
+Only the runner isolation was adjusted: internal socketpair permitted, temporary paths restricted, fixture permission granted.
+Three storage-dependent scripts were retried with the same DB/email/network/scheduler guards and then completed.
+Six other scripts' assertions completed successfully; their wrapper cleanup was initially permission-blocked.
+Temporary test directories under backend/test_reports were removed using verified, explicitly scoped cleanup.
+All counted results below are the latest script results; preliminary attempt counts are not added.
+
+EXCLUDED / BLOCKED
+Optional run_postgres_transaction_test in test_restricted_zones.py: 3 assertion sites Blocked; no --postgres execution.
+Optional run_postgres_transaction_test in test_incident_persistence.py: 5 assertion sites Blocked; no --postgres execution.
+test_release_audit.py: 1 existing audit entry point Blocked; requires configured project data, no isolated fixtures.
+test_shutdown_streams.py: excluded lifecycle/signal test; imports main and runs migrations.
+test_ai_engine.py: excluded real-model/OpenVINO timing checks.
+test_ai_monitor.py: excluded as a whole because it mixes functional checks with FPS/performance assertions.
+ai_module/test_detector.py and test_ppe_analyzer.py: manual camera/image/video runners excluded.
+ai_module/test_realtime_pipeline.py, test_zone_analyzer.py and test_incident_manager.py: deferred AI-specific runners, not executed.
+
+COVERAGE LIMIT
+No new tests were added. Existing scripts do not fully cover the newly added edit, incident sorting/export and analytics functionality.
+
+INDIVIDUAL EXISTING CHECKS
+
+==============================================================================
+test_workflows.py
+Pass | test_workflows.py:91 | run_tests assertion L91
+  Functionality: UC-15: a rule is published to the location's workers
+  Expected: rule.status_code == 201
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:93 | run_tests assertion L93
+  Functionality: UC-15: a rule is published to the location's workers
+  Expected: len(instructions) == 1 and instructions[0]["title"] == "Gloves Required at Site A"
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:94 | run_tests assertion L94
+  Functionality: UC-15: a rule is published to the location's workers
+  Expected: instructions[0]["source"] == "safety_rule" and instructions[0]["acknowledgeable"]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:95 | run_tests assertion L95
+  Functionality: UC-15: a rule is published to the location's workers
+  Expected: instructions[0]["dos"] == ["Must wear Gloves"]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:97 | run_tests assertion L97
+  Functionality: UC-15: a rule is published to the location's workers
+  Expected: note["unread"] == 1 and note["items"][0]["kind"] == "instruction"
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:99 | run_tests assertion L99
+  Functionality: UC-15: a rule is published to the location's workers
+  Expected: ack.status_code == 200 and client.get("/worker/safety-instructions", headers=headers["worker"]).json()[0]["acknowledged"]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:103 | run_tests assertion L103
+  Functionality: Officer-written instruction + acknowledgement progress.
+  Expected: published.status_code == 201
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:105 | run_tests assertion L105
+  Functionality: Officer-written instruction + acknowledgement progress.
+  Expected: listing["Gloves Required at Site A"]["acknowledged_workers"] == 1 and listing["Evacuation route"]["assigned_workers"] == 1
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:106 | run_tests assertion L106
+  Functionality: Officer-written instruction + acknowledgement progress.
+  Expected: client.delete(f"/officer/safety-instructions/{listing['Gloves Required at Site A']['id']}", headers=headers["officer"]).status_code == 409
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:107 | run_tests assertion L107
+  Functionality: Officer-written instruction + acknowledgement progress.
+  Expected: client.delete(f"/officer/safety-instructions/{published.json()['id']}", headers=headers["officer"]).status_code == 200
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:114 | run_tests assertion L114
+  Functionality: Rules created before this feature are published on first view.
+  Expected: [item["title"] for item in store_instructions] == ["Restricted Area: Do Not Enter Store"]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:116 | run_tests assertion L116
+  Functionality: Deleting a rule removes its instruction and acknowledgements.
+  Expected: client.delete(f"/admin/safety-rules/{rule.json()['id']}", headers=headers["admin"]).status_code == 200
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:117 | run_tests assertion L117
+  Functionality: Deleting a rule removes its instruction and acknowledgements.
+  Expected: client.get("/worker/safety-instructions", headers=headers["worker"]).json() == []
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:123 | run_tests assertion L123
+  Functionality: UC-09 + rule severity: AI incidents alert officers and workers
+  Expected: created and record.severity_level == "CRITICAL"
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:124 | run_tests assertion L124
+  Functionality: UC-09 + rule severity: AI incidents alert officers and workers
+  Expected: record.incident_metadata["default_severity"] == "LOW" and record.incident_metadata["severity_source"] == "safety_rule"
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:126 | run_tests assertion L126
+  Functionality: UC-09 + rule severity: AI incidents alert officers and workers
+  Expected: zone_record.severity_level == "HIGH"
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:128 | run_tests assertion L128
+  Functionality: UC-09 + rule severity: AI incidents alert officers and workers
+  Expected: drawn.severity_level == "HIGH" and "severity_source" not in drawn.incident_metadata
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:131 | run_tests assertion L131
+  Functionality: UC-09 + rule severity: AI incidents alert officers and workers
+  Expected: officer_alerts["unread"] == 3
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:133 | run_tests assertion L133
+  Functionality: UC-09 + rule severity: AI incidents alert officers and workers
+  Expected: top["kind"] == "incident" and top["severity"] == "CRITICAL" and top["link"] == f"/officer/incidents?incident={incident_id}"
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:134 | run_tests assertion L134
+  Functionality: UC-09 + rule severity: AI incidents alert officers and workers
+  Expected: "Missing gloves" in top["message"] and "Gate Cam" in top["message"]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:136 | run_tests assertion L136
+  Functionality: UC-09 + rule severity: AI incidents alert officers and workers
+  Expected: len(worker_alerts) == 2
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:137 | run_tests assertion L137
+  Functionality: UC-09 + rule severity: AI incidents alert officers and workers
+  Expected: client.get("/notifications", headers=headers["admin"]).json()["unread"] == 0
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:139 | run_tests assertion L139
+  Functionality: UC-09 + rule severity: AI incidents alert officers and workers
+  Expected: client.post(f"/notifications/{first}/read", headers=headers["officer"]).status_code == 200
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:140 | run_tests assertion L140
+  Functionality: UC-09 + rule severity: AI incidents alert officers and workers
+  Expected: client.post(f"/notifications/{first}/read", headers=headers["worker"]).status_code == 404
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:141 | run_tests assertion L141
+  Functionality: UC-09 + rule severity: AI incidents alert officers and workers
+  Expected: client.post("/notifications/read-all", headers=headers["officer"]).json()["updated"] == 2
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:142 | run_tests assertion L142
+  Functionality: UC-09 + rule severity: AI incidents alert officers and workers
+  Expected: client.get("/notifications", headers=headers["officer"]).json()["unread"] == 0
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:146 | run_tests assertion L146
+  Functionality: UC-13: assignment notifies, worker updates, incident follows
+  Expected: action.status_code == 201 and action.json()["assignee_name"] == "Worker One"
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:148 | run_tests assertion L148
+  Functionality: UC-13: assignment notifies, worker updates, incident follows
+  Expected: task_note and task_note[0]["link"] == "/worker/tasks"
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:150 | run_tests assertion L150
+  Functionality: UC-13: assignment notifies, worker updates, incident follows
+  Expected: detail["status"] == "in_progress" and detail["corrective_actions"][0]["assignee_name"] == "Worker One"
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:152 | run_tests assertion L152
+  Functionality: UC-13: assignment notifies, worker updates, incident follows
+  Expected: len(tasks) == 1 and tasks[0]["incident"]["location"] == "Site A"
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:153 | run_tests assertion L153
+  Functionality: UC-13: assignment notifies, worker updates, incident follows
+  Expected: client.patch(f"/worker/corrective-actions/{tasks[0]['id']}", json={"status": "Done"}, headers=headers["worker"]).status_code == 422
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:155 | run_tests assertion L155
+  Functionality: UC-13: assignment notifies, worker updates, incident follows
+  Expected: client.patch(f"/worker/corrective-actions/{tasks[0]['id']}", json={"status": "Resolved"}, headers=other_header).status_code == 404
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:157 | run_tests assertion L157
+  Functionality: UC-13: assignment notifies, worker updates, incident follows
+  Expected: resolved.status_code == 200 and resolved.json()["status"] == "Resolved"
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:158 | run_tests assertion L158
+  Functionality: UC-13: assignment notifies, worker updates, incident follows
+  Expected: client.get(f"/officer/incidents/{incident_id}", headers=headers["officer"]).json()["status"] == "resolved"
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:160 | run_tests assertion L160
+  Functionality: UC-13: assignment notifies, worker updates, incident follows
+  Expected: update_note["kind"] == "task_update" and "Worker One" in update_note["message"]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:163 | run_tests assertion L163
+  Functionality: Officer reopening it notifies the worker and reopens the incident.
+  Expected: client.get(f"/officer/incidents/{incident_id}", headers=headers["officer"]).json()["status"] == "in_progress"
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:165 | run_tests assertion L165
+  Functionality: Officer reopening it notifies the worker and reopens the incident.
+  Expected: any(item["kind"] == "task_update" and not item["read"] for item in worker_items)
+  Actual: Assertion completed successfully (3 evaluation(s))
+Pass | test_workflows.py:166 | run_tests assertion L166
+  Functionality: Officer reopening it notifies the worker and reopens the incident.
+  Expected: worker_items[0]["severity"] == "CRITICAL"
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:169 | run_tests assertion L169
+  Functionality: Forgot password: request only, admin resets
+  Expected: client.post("/auth/reset-password", json={"email": "worker@t.local", "new_password": "hacked1", "confirm_password": "hacked1"}).status_code == 400
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:172 | run_tests assertion L172
+  Functionality: Forgot password: request only, admin resets
+  Expected: generic.status_code == unknown.status_code == 200 and generic.json() == unknown.json()
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:175 | run_tests assertion L175
+  Functionality: Forgot password: request only, admin resets
+  Expected: len(resets) == 1 and "worker@t.local" in resets[0]["message"]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:176 | run_tests assertion L176
+  Functionality: Forgot password: request only, admin resets
+  Expected: client.post("/auth/login", json={"email": "worker@t.local", "password": "test1234"}).status_code == 200
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:177 | run_tests assertion L177
+  Functionality: Forgot password: request only, admin resets
+  Expected: client.patch(f"/admin/users/{ids['worker']}", json={"password": "123"}, headers=headers["admin"]).status_code == 422
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:178 | run_tests assertion L178
+  Functionality: Forgot password: request only, admin resets
+  Expected: client.patch(f"/admin/users/{ids['worker']}", json={"password": "temp4567"}, headers=headers["admin"]).status_code == 200
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:179 | run_tests assertion L179
+  Functionality: Forgot password: request only, admin resets
+  Expected: client.post("/auth/login", json={"email": "worker@t.local", "password": "temp4567"}).status_code == 200
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:180 | run_tests assertion L180
+  Functionality: Forgot password: request only, admin resets
+  Expected: client.patch(f"/admin/users/{ids['worker']}", json={"password": "x" * 8}, headers=headers["officer"]).status_code == 403
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:184 | run_tests assertion L184
+  Functionality: Location delete guard
+  Expected: blocked.status_code == 409 and "camera" in blocked.json()["detail"]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:186 | run_tests assertion L186
+  Functionality: Location delete guard
+  Expected: client.delete(f"/admin/locations/{empty_id}", headers=headers["admin"]).status_code == 200
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:191 | run_tests assertion L191
+  Functionality: Location delete guard
+  Expected: history.status_code == 409 and "incident history" in history.json()["detail"]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:207 | run_tests assertion L207
+  Functionality: Deleting a user keeps their history
+  Expected: deleted.status_code == 200
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:208 | run_tests assertion L208
+  Functionality: Deleting a user keeps their history
+  Expected: deleted.json()["unassigned_actions"] == [open_id] and "1 open one(s) now need a new assignee" in deleted.json()["detail"]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:210 | run_tests assertion L210
+  Functionality: Deleting a user keeps their history
+  Expected: kept[done_id]["assigned_to"] is None and kept[done_id]["assignee_name"] == "Leaving Worker (deleted user)"
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:211 | run_tests assertion L211
+  Functionality: Deleting a user keeps their history
+  Expected: kept[open_id]["status"] == "Pending" and kept[open_id]["assigned_to"] is None
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:213 | run_tests assertion L213
+  Functionality: Deleting a user keeps their history
+  Expected: any(item["title"] == f"Corrective action #{open_id} needs a new assignee" for item in alert)
+  Actual: Assertion completed successfully (3 evaluation(s))
+Pass | test_workflows.py:215 | run_tests assertion L215
+  Functionality: Deleting a user keeps their history
+  Expected: db.get(models.User, leaver_id) is None
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:216 | run_tests assertion L216
+  Functionality: Deleting a user keeps their history
+  Expected: db.query(models.WorkerLocation).filter_by(worker_id=leaver_id).count() == 0
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:219 | run_tests assertion L219
+  Functionality: An officer reassigns the open task; the new assignee is told.
+  Expected: reassigned.status_code == 200 and reassigned.json()["assignee_name"] == "Worker One"
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:221 | run_tests assertion L221
+  Functionality: An officer reassigns the open task; the new assignee is told.
+  Expected: any(item["kind"] == "task" and "Open task" in (item["message"] or "") for item in worker_alerts)
+  Actual: Assertion completed successfully (4 evaluation(s))
+Pass | test_workflows.py:222 | run_tests assertion L222
+  Functionality: An officer reassigns the open task; the new assignee is told.
+  Expected: open_id in [task["id"] for task in client.get("/worker/corrective-actions", headers=headers["worker"]).json()]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:223 | run_tests assertion L223
+  Functionality: An officer reassigns the open task; the new assignee is told.
+  Expected: client.patch(f"/officer/corrective-actions/{open_id}", json={"assigned_to": 999}, headers=headers["officer"]).status_code == 404
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:225 | run_tests assertion L225
+  Functionality: Admins cannot delete themselves or the last admin.
+  Expected: client.delete(f"/admin/users/{ids['admin']}", headers=headers["admin"]).status_code == 400
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:229 | run_tests assertion L229
+  Functionality: Departments: admins have none, workers must have one
+  Expected: new_admin.status_code == 201 and new_admin.json()["department"] is None
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:231 | run_tests assertion L231
+  Functionality: Departments: admins have none, workers must have one
+  Expected: no_dept.status_code == 422 and "Department is required" in no_dept.json()["detail"]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:233 | run_tests assertion L233
+  Functionality: Departments: admins have none, workers must have one
+  Expected: officer_no_dept.status_code == 201 and officer_no_dept.json()["department"] is None
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:235 | run_tests assertion L235
+  Functionality: Departments: admins have none, workers must have one
+  Expected: promoted.json()["role"] == "admin" and promoted.json()["department"] is None
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:236 | run_tests assertion L236
+  Functionality: Departments: admins have none, workers must have one
+  Expected: client.patch("/auth/me", json={"department": "Ops"}, headers=headers["admin"]).status_code == 200
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_workflows.py:238 | run_tests assertion L238
+  Functionality: Departments: admins have none, workers must have one
+  Expected: db.get(models.User, ids["admin"]).department is None
+  Actual: Assertion completed successfully (1 evaluation(s))
+RAW SCRIPT STDOUT:
+Workflow tests passed:
+  - UC-15 rules publish acknowledgeable instructions; officer instructions + progress
+  - UC-09 incidents alert officers (severity-first) and the location's workers
+  - rule severity overrides the AI default (PPE + restricted location)
+  - UC-13 assignment/update notifications, worker tasks, incident status follows actions
+  - forgot password only requests an admin reset; admin sets a temporary password
+  - locations with cameras or incident history cannot be deleted
+  - admins have no department; workers need one
+  - deleting a user keeps action history; open tasks are reassigned
+RAW STDERR / EXECUTION EVIDENCE:
+Traceback (most recent call last):
+  File "<frozen os>", line 368, in walk
+PermissionError: [WinError 5] Access is denied: 'E:\\9 semester\\project\\backend\\test_reports\\visionguard-functional-_e6hkyn4'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<string>", line 74, in <module>
+    with tempfile.TemporaryDirectory(prefix="visionguard-functional-", dir=target.parent / "test_reports") as folder:
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\tempfile.py", line 946, in __exit__
+    self.cleanup()
+    ~~~~~~~~~~~~^^
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\tempfile.py", line 950, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\tempfile.py", line 930, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\shutil.py", line 790, in rmtree
+    return _rmtree_unsafe(path, onexc)
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\shutil.py", line 613, in _rmtree_unsafe
+    for dirpath, dirnames, filenames in results:
+                                        ^^^^^^^
+  File "<frozen os>", line 371, in walk
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\shutil.py", line 611, in onerror
+    onexc(os.scandir, err.filename, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\tempfile.py", line 902, in onexc
+    _resetperms(path)
+    ~~~~~~~~~~~^^^^^^
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\tempfile.py", line 286, in _resetperms
+    _dont_follow_symlinks(_os.chmod, path, 0o700)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\tempfile.py", line 275, in _dont_follow_symlinks
+    func(path, *args, follow_symlinks=False)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [WinError 5] Access is denied: 'E:\\9 semester\\project\\backend\\test_reports\\visionguard-functional-_e6hkyn4'
+
+==============================================================================
+test_rules_and_deletes.py
+Pass | test_rules_and_deletes.py:83 | run_tests assertion L83
+  Functionality: Several PPE items at once
+  Expected: two.status_code == 201
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_rules_and_deletes.py:84 | run_tests assertion L84
+  Functionality: Several PPE items at once
+  Expected: [rule["ppe_type"] for rule in two.json()["created"]] == ["Helmet", "Safety Vest"]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_rules_and_deletes.py:85 | run_tests assertion L85
+  Functionality: Several PPE items at once
+  Expected: two.json()["detail"] == "Site now requires Helmet, Safety Vest."
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_rules_and_deletes.py:86 | run_tests assertion L86
+  Functionality: Several PPE items at once
+  Expected: load_required_ppe_for_camera(site_cam_id, Session) == frozenset({"helmet", "vest"})
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_rules_and_deletes.py:89 | run_tests assertion L89
+  Functionality: Workers get one instruction per required item.
+  Expected: db.query(models.SafetyInstruction).filter_by(location_id=site_id).count() == 2
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_rules_and_deletes.py:91 | run_tests assertion L91
+  Functionality: Workers get one instruction per required item.
+  Expected: again.status_code == 409 and "already requires Helmet" in again.json()["detail"]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_rules_and_deletes.py:93 | run_tests assertion L93
+  Functionality: Workers get one instruction per required item.
+  Expected: more.status_code == 201 and more.json()["skipped"] == ["Helmet"]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_rules_and_deletes.py:94 | run_tests assertion L94
+  Functionality: Workers get one instruction per required item.
+  Expected: load_required_ppe_for_camera(site_cam_id, Session) == frozenset({"helmet", "vest", "gloves"})
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_rules_and_deletes.py:97 | run_tests assertion L97
+  Functionality: All three ticked = one "All PPE" rule.
+  Expected: [rule["ppe_type"] for rule in everything.json()["created"]] == ["All PPE"]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_rules_and_deletes.py:99 | run_tests assertion L99
+  Functionality: All three ticked = one "All PPE" rule.
+  Expected: covered.status_code == 409
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_rules_and_deletes.py:102 | run_tests assertion L102
+  Functionality: The page uses the plain address (some extensions block "batch" URLs).
+  Expected: plain.status_code == 201 and plain.json()["detail"] == "Store now requires Helmet, Gloves."
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_rules_and_deletes.py:104 | run_tests assertion L104
+  Functionality: The page uses the plain address (some extensions block "batch" URLs).
+  Expected: single.status_code == 201 and single.json()["ppe_type"] == "Safety Vest"
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_rules_and_deletes.py:111 | run_tests assertion L111
+  Functionality: Conflicts and bad input.
+  Expected: client.post("/admin/safety-rules/batch", json={"location_id": store_id, "ppe_types": ["Helmet"]}, headers=headers["admin"]).status_code == 409
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_rules_and_deletes.py:112 | run_tests assertion L112
+  Functionality: Conflicts and bad input.
+  Expected: client.post("/admin/safety-rules/batch", json={"location_id": yard_id, "ppe_types": []}, headers=headers["admin"]).status_code == 422
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_rules_and_deletes.py:113 | run_tests assertion L113
+  Functionality: Conflicts and bad input.
+  Expected: client.post("/admin/safety-rules/batch", json={"location_id": yard_id, "ppe_types": ["Boots"]}, headers=headers["admin"]).status_code == 422
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_rules_and_deletes.py:114 | run_tests assertion L114
+  Functionality: Conflicts and bad input.
+  Expected: client.post("/admin/safety-rules/batch", json={"location_id": yard_id, "ppe_types": ["No PPE"]}, headers=headers["admin"]).status_code == 422
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_rules_and_deletes.py:115 | run_tests assertion L115
+  Functionality: Conflicts and bad input.
+  Expected: client.post("/admin/safety-rules/batch", json={"location_id": 999, "ppe_types": ["Helmet"]}, headers=headers["admin"]).status_code == 404
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_rules_and_deletes.py:116 | run_tests assertion L116
+  Functionality: Conflicts and bad input.
+  Expected: client.post("/admin/safety-rules/batch", json={"location_id": yard_id, "ppe_types": ["Helmet"]}, headers=headers["officer"]).status_code == 403
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_rules_and_deletes.py:129 | run_tests assertion L129
+  Functionality: Deleting incidents
+  Expected: snapshot.is_file()
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_rules_and_deletes.py:131 | run_tests assertion L131
+  Functionality: Deleting incidents
+  Expected: record()["violations"] == 2
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_rules_and_deletes.py:134 | run_tests assertion L134
+  Functionality: Deleting incidents
+  Expected: one.status_code == 200 and "Incident #" in one.json()["detail"]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_rules_and_deletes.py:135 | run_tests assertion L135
+  Functionality: Deleting incidents
+  Expected: not snapshot.exists()
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_rules_and_deletes.py:137 | run_tests assertion L137
+  Functionality: Deleting incidents
+  Expected: db.get(models.Incident, ids[0]) is None
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_rules_and_deletes.py:138 | run_tests assertion L138
+  Functionality: Deleting incidents
+  Expected: db.query(models.CorrectiveAction).filter_by(incident_id=ids[0]).count() == 0
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_rules_and_deletes.py:139 | run_tests assertion L139
+  Functionality: Deleting incidents
+  Expected: db.query(models.Notification).filter(models.Notification.link == f"/officer/incidents?incident={ids[0]}").count() == 0
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_rules_and_deletes.py:140 | run_tests assertion L140
+  Functionality: Deleting incidents
+  Expected: record()["violations"] == 1
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_rules_and_deletes.py:141 | run_tests assertion L141
+  Functionality: Deleting incidents
+  Expected: client.delete(f"/officer/incidents/{ids[0]}", headers=headers["officer"]).status_code == 404
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_rules_and_deletes.py:144 | run_tests assertion L144
+  Functionality: Deleting incidents
+  Expected: listed.status_code == 200 and listed.json()["deleted"] == 2
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_rules_and_deletes.py:145 | run_tests assertion L145
+  Functionality: Deleting incidents
+  Expected: [i["id"] for i in client.get("/officer/incidents", headers=headers["officer"]).json()] == [ids[3]]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_rules_and_deletes.py:146 | run_tests assertion L146
+  Functionality: Deleting incidents
+  Expected: client.post("/officer/incidents/delete", json={}, headers=headers["officer"]).status_code == 422
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_rules_and_deletes.py:152 | run_tests assertion L152
+  Functionality: Deleting incidents
+  Expected: everything.status_code == 200 and everything.json()["deleted"] == 4
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_rules_and_deletes.py:153 | run_tests assertion L153
+  Functionality: Deleting incidents
+  Expected: client.get("/officer/incidents", headers=headers["officer"]).json() == []
+  Actual: Assertion completed successfully (1 evaluation(s))
+RAW SCRIPT STDOUT:
+Rule and delete tests passed:
+  - several PPE items in one go (duplicates skipped, all three = All PPE)
+  - delete one, listed or all incidents with actions, alerts and snapshots
+RAW STDERR / EXECUTION EVIDENCE:
+(none)
+
+==============================================================================
+test_password_reset.py
+Pass | test_password_reset.py:61 | run_tests assertion L61
+  Functionality: Same answer for real, unknown and inactive accounts; only the real one gets mail.
+  Expected: replies[0] == replies[1] == replies[2] and replies[0]["email_enabled"] is True
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_password_reset.py:62 | run_tests assertion L62
+  Functionality: Same answer for real, unknown and inactive accounts; only the real one gets mail.
+  Expected: len(sent) == 1 and sent[0]["To"] == "abaid@example.com"
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_password_reset.py:63 | run_tests assertion L63
+  Functionality: Same answer for real, unknown and inactive accounts; only the real one gets mail.
+  Expected: sent[0]["From"] == "VisionGuard Safety <visionguard.test@gmail.com>"
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_password_reset.py:68 | run_tests assertion L68
+  Functionality: Same answer for real, unknown and inactive accounts; only the real one gets mail.
+  Expected: code not in stored.code_hash and token not in stored.token_hash
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_password_reset.py:72 | run_tests assertion L72
+  Functionality: Asking again within a minute sends nothing new.
+  Expected: len(sent) == 1
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_password_reset.py:77 | run_tests assertion L77
+  Functionality: Wrong codes count down, then the right code works once.
+  Expected: bad.status_code == 400 and "4 attempts left" in bad.json()["detail"]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_password_reset.py:78 | run_tests assertion L78
+  Functionality: Wrong codes count down, then the right code works once.
+  Expected: client.post("/auth/reset-password/check", json={"email": "abaid@example.com", "code": code}).json() == {"valid": True}
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_password_reset.py:80 | run_tests assertion L80
+  Functionality: Wrong codes count down, then the right code works once.
+  Expected: mismatch.status_code == 400
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_password_reset.py:82 | run_tests assertion L82
+  Functionality: Wrong codes count down, then the right code works once.
+  Expected: done.status_code == 200
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_password_reset.py:83 | run_tests assertion L83
+  Functionality: Wrong codes count down, then the right code works once.
+  Expected: client.post("/auth/login", json={"email": "abaid@example.com", "password": "newpass1"}).status_code == 200
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_password_reset.py:84 | run_tests assertion L84
+  Functionality: Wrong codes count down, then the right code works once.
+  Expected: client.post("/auth/login", json={"email": "abaid@example.com", "password": "oldpass1"}).status_code == 401
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_password_reset.py:85 | run_tests assertion L85
+  Functionality: Wrong codes count down, then the right code works once.
+  Expected: sent[-1]["Subject"] == "Your VisionGuard password was changed"
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_password_reset.py:87 | run_tests assertion L87
+  Functionality: Wrong codes count down, then the right code works once.
+  Expected: reuse.status_code == 400
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_password_reset.py:88 | run_tests assertion L88
+  Functionality: Wrong codes count down, then the right code works once.
+  Expected: client.post("/auth/reset-password", json={"token": token, "new_password": "again12", "confirm_password": "again12"}).status_code == 400
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_password_reset.py:97 | run_tests assertion L97
+  Functionality: Link path (new request after the resend wait).
+  Expected: client.post("/auth/reset-password/check", json={"token": link_token}).status_code == 200
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_password_reset.py:98 | run_tests assertion L98
+  Functionality: Link path (new request after the resend wait).
+  Expected: client.post("/auth/reset-password", json={"token": link_token, "new_password": "linkpass1", "confirm_password": "linkpass1"}).status_code == 200
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_password_reset.py:99 | run_tests assertion L99
+  Functionality: Link path (new request after the resend wait).
+  Expected: client.post("/auth/login", json={"email": "abaid@example.com", "password": "linkpass1"}).status_code == 200
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_password_reset.py:112 | run_tests assertion L112
+  Functionality: Five wrong codes cancel the code; expired codes are rejected.
+  Expected: "Too many wrong codes" in locked.json()["detail"]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_password_reset.py:113 | run_tests assertion L113
+  Functionality: Five wrong codes cancel the code; expired codes are rejected.
+  Expected: client.post("/auth/reset-password/check", json={"email": "abaid@example.com", "code": fresh}).status_code == 400
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_password_reset.py:124 | run_tests assertion L124
+  Functionality: Five wrong codes cancel the code; expired codes are rejected.
+  Expected: "expired" in client.post("/auth/reset-password/check", json={"email": "abaid@example.com", "code": expiring}).json()["detail"]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_password_reset.py:136 | run_tests assertion L136
+  Functionality: Hourly limit: at most 5 codes per hour.
+  Expected: len(sent) == count
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_password_reset.py:140 | run_tests assertion L140
+  Functionality: Without Gmail settings the admin fallback is used.
+  Expected: client.post("/auth/forgot-password", json={"email": "abaid@example.com"}).json()["email_enabled"] is False
+  Actual: Assertion completed successfully (1 evaluation(s))
+RAW SCRIPT STDOUT:
+Password reset tests passed:
+  - same reply for unknown/inactive emails; code + link emailed only to real accounts
+  - hashed storage, one-time use, 5-attempt lock, 10-minute expiry
+  - resend wait and hourly limit; link path; 'password changed' email
+  - admin fallback when Gmail is not configured
+RAW STDERR / EXECUTION EVIDENCE:
+Traceback (most recent call last):
+  File "<frozen os>", line 368, in walk
+PermissionError: [WinError 5] Access is denied: 'E:\\9 semester\\project\\backend\\test_reports\\visionguard-functional-9uzm2s1p'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<string>", line 74, in <module>
+    with tempfile.TemporaryDirectory(prefix="visionguard-functional-", dir=target.parent / "test_reports") as folder:
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\tempfile.py", line 946, in __exit__
+    self.cleanup()
+    ~~~~~~~~~~~~^^
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\tempfile.py", line 950, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\tempfile.py", line 930, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\shutil.py", line 790, in rmtree
+    return _rmtree_unsafe(path, onexc)
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\shutil.py", line 613, in _rmtree_unsafe
+    for dirpath, dirnames, filenames in results:
+                                        ^^^^^^^
+  File "<frozen os>", line 371, in walk
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\shutil.py", line 611, in onerror
+    onexc(os.scandir, err.filename, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\tempfile.py", line 902, in onexc
+    _resetperms(path)
+    ~~~~~~~~~~~^^^^^^
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\tempfile.py", line 286, in _resetperms
+    _dont_follow_symlinks(_os.chmod, path, 0o700)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\tempfile.py", line 275, in _dont_follow_symlinks
+    func(path, *args, follow_symlinks=False)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [WinError 5] Access is denied: 'E:\\9 semester\\project\\backend\\test_reports\\visionguard-functional-9uzm2s1p'
+
+==============================================================================
+test_compliance_alerts.py
+Pass | test_compliance_alerts.py:106 | run_tests assertion L106
+  Functionality: An AI incident creates/refreshes today's record; alerts are off by default
+  Expected: len(records) == 1
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:108 | run_tests assertion L108
+  Functionality: An AI incident creates/refreshes today's record; alerts are off by default
+  Expected: site_record["location"] == "Site A" and site_record["record_date"] == today
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:109 | run_tests assertion L109
+  Functionality: An AI incident creates/refreshes today's record; alerts are off by default
+  Expected: site_record["violations"] == 1 and site_record["ppe_violations"] == 1
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:110 | run_tests assertion L110
+  Functionality: An AI incident creates/refreshes today's record; alerts are off by default
+  Expected: site_record["status"] == "pending" and site_record["status_source"] == "auto"
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:111 | run_tests assertion L111
+  Functionality: An AI incident creates/refreshes today's record; alerts are off by default
+  Expected: "missing helmet x1" in site_record["summary"]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:113 | run_tests assertion L113
+  Functionality: Violations are emailed to safety officers by default.
+  Expected: [message["To"] for message in outbox] == ["officer@t.local"]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:114 | run_tests assertion L114
+  Functionality: Violations are emailed to safety officers by default.
+  Expected: outbox[0]["Subject"] == "[VisionGuard] HIGH: PPE violation at Site A"
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:119 | run_tests assertion L119
+  Functionality: Generate: monitored locations get a record, unmonitored ones do not
+  Expected: generated.status_code == 200 and generated.json()["generated"] == 2
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:121 | run_tests assertion L121
+  Functionality: Generate: monitored locations get a record, unmonitored ones do not
+  Expected: set(by_location) == {"Site A", "Store"}
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:122 | run_tests assertion L122
+  Functionality: Generate: monitored locations get a record, unmonitored ones do not
+  Expected: by_location["Store"]["status"] == "compliant" and by_location["Store"]["violations"] == 0
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:123 | run_tests assertion L123
+  Functionality: Generate: monitored locations get a record, unmonitored ones do not
+  Expected: "No violations detected (1 camera monitoring)" in by_location["Store"]["summary"]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:126 | run_tests assertion L126
+  Functionality: Generating again does not duplicate rows.
+  Expected: len(client.get("/officer/compliance-records", headers=headers["officer"]).json()) == 2
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:128 | run_tests assertion L128
+  Functionality: Generating again does not duplicate rows.
+  Expected: client.post("/officer/compliance-records/generate", json={"date": future}, headers=headers["officer"]).status_code == 422
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:129 | run_tests assertion L129
+  Functionality: Generating again does not duplicate rows.
+  Expected: client.post("/officer/compliance-records/generate", json={"location_id": 999}, headers=headers["officer"]).status_code == 404
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:130 | run_tests assertion L130
+  Functionality: Generating again does not duplicate rows.
+  Expected: client.get("/officer/compliance-records", headers=headers["worker"]).status_code == 403
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:133 | run_tests assertion L133
+  Functionality: Generating again does not duplicate rows.
+  Expected: stats == {"compliant": 1, "nonCompliant": 0, "pending": 1, "total": 2, "totalViolations": 1, "complianceRate": 50.0}
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:134 | run_tests assertion L134
+  Functionality: Generating again does not duplicate rows.
+  Expected: [r["location"] for r in client.get("/officer/compliance-records?status=compliant", headers=headers["officer"]).json()] == ["Store"]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:135 | run_tests assertion L135
+  Functionality: Generating again does not duplicate rows.
+  Expected: len(client.get(f"/officer/compliance-records?location_id={site_id}", headers=headers["officer"]).json()) == 1
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:136 | run_tests assertion L136
+  Functionality: Generating again does not duplicate rows.
+  Expected: client.get("/officer/compliance-records?date_from=2000-01-01&date_to=2000-01-02", headers=headers["officer"]).json() == []
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:137 | run_tests assertion L137
+  Functionality: Generating again does not duplicate rows.
+  Expected: client.get("/officer/compliance-records?status=great", headers=headers["officer"]).status_code == 422
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:138 | run_tests assertion L138
+  Functionality: Generating again does not duplicate rows.
+  Expected: client.get("/officer/compliance-records?date_from=yesterday", headers=headers["officer"]).status_code == 422
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:142 | run_tests assertion L142
+  Functionality: Corrective actions: resolving everything makes the day non-compliant
+  Expected: action.status_code == 201
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:144 | run_tests assertion L144
+  Functionality: Corrective actions: resolving everything makes the day non-compliant
+  Expected: record["actions_total"] == 1 and record["actions_resolved"] == 0 and record["status"] == "pending"
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:146 | run_tests assertion L146
+  Functionality: Corrective actions: resolving everything makes the day non-compliant
+  Expected: done.status_code == 200
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:148 | run_tests assertion L148
+  Functionality: Corrective actions: resolving everything makes the day non-compliant
+  Expected: record["actions_resolved"] == 1 and record["open_incidents"] == 0
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:149 | run_tests assertion L149
+  Functionality: Corrective actions: resolving everything makes the day non-compliant
+  Expected: record["status"] == "non-compliant" and "1 of 1 resolved" in record["summary"]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:153 | run_tests assertion L153
+  Functionality: Officer review overrides the status and survives refreshes
+  Expected: reviewed.status_code == 200
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:154 | run_tests assertion L154
+  Functionality: Officer review overrides the status and survives refreshes
+  Expected: reviewed.json()["status"] == "compliant" and reviewed.json()["status_source"] == "officer"
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:155 | run_tests assertion L155
+  Functionality: Officer review overrides the status and survives refreshes
+  Expected: reviewed.json()["officer"] == "Officer One" and reviewed.json()["reviewed_at"]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:159 | run_tests assertion L159
+  Functionality: Officer review overrides the status and survives refreshes
+  Expected: record["violations"] == 2 and record["status"] == "compliant" and record["auto_status"] == "pending"
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:161 | run_tests assertion L161
+  Functionality: Officer review overrides the status and survives refreshes
+  Expected: back["status"] == "pending" and back["status_source"] == "auto"
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:162 | run_tests assertion L162
+  Functionality: Officer review overrides the status and survives refreshes
+  Expected: back["notes"].startswith("=HYPERLINK")
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:163 | run_tests assertion L163
+  Functionality: Officer review overrides the status and survives refreshes
+  Expected: client.patch(f"/officer/compliance-records/{record['id']}", json={"status": "bad"}, headers=headers["officer"]).status_code == 422
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:164 | run_tests assertion L164
+  Functionality: Officer review overrides the status and survives refreshes
+  Expected: client.patch("/officer/compliance-records/999", json={"status": "auto"}, headers=headers["officer"]).status_code == 404
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:168 | run_tests assertion L168
+  Functionality: CSV export
+  Expected: export.status_code == 200 and export.headers["content-type"].startswith("text/csv")
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:169 | run_tests assertion L169
+  Functionality: CSV export
+  Expected: "attachment; filename=\"visionguard-compliance-" in export.headers["content-disposition"]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:170 | run_tests assertion L170
+  Functionality: CSV export
+  Expected: export.content.startswith(b"\xef\xbb\xbf")
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:172 | run_tests assertion L172
+  Functionality: CSV export
+  Expected: lines[0].startswith("Date,Location,Status,Status set by,Violations")
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:173 | run_tests assertion L173
+  Functionality: CSV export
+  Expected: len(lines) == 3 and any("Site A" in line for line in lines)
+  Actual: Assertion completed successfully (3 evaluation(s))
+Pass | test_compliance_alerts.py:174 | run_tests assertion L174
+  Functionality: CSV export
+  Expected: "'=HYPERLINK" in export.content.decode("utf-8-sig")
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:176 | run_tests assertion L176
+  Functionality: CSV export
+  Expected: len(only_store) == 2 and "Store" in only_store[1]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:179 | run_tests assertion L179
+  Functionality: Alert settings API
+  Expected: client.get("/admin/alert-settings", headers=headers["officer"]).status_code == 403
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:181 | run_tests assertion L181
+  Functionality: Alert settings API
+  Expected: overview["email_configured"] and overview["sender"] == "visionguard.alerts@gmail.com"
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:182 | run_tests assertion L182
+  Functionality: Alert settings API
+  Expected: overview["settings"]["email_enabled"] is True and overview["settings"]["min_severity"] == "LOW"
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:183 | run_tests assertion L183
+  Functionality: Alert settings API
+  Expected: overview["recipients"]["staff"] == ["officer@t.local"] and overview["recipients"]["assigned_workers"] == 1
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:188 | run_tests assertion L188
+  Functionality: Alert settings API
+  Expected: bad.status_code == 422 and "not-an-email" in bad.json()["detail"]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:189 | run_tests assertion L189
+  Functionality: Alert settings API
+  Expected: client.put("/admin/alert-settings", json={**settings, "min_severity": "URGENT"}, headers=headers["admin"]).status_code == 422
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:190 | run_tests assertion L190
+  Functionality: Alert settings API
+  Expected: client.put("/admin/alert-settings", json={**settings, "daily_summary_hour": 24}, headers=headers["admin"]).status_code == 422
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:193 | run_tests assertion L193
+  Functionality: Alert settings API
+  Expected: saved.status_code == 200
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:194 | run_tests assertion L194
+  Functionality: Alert settings API
+  Expected: saved.json()["settings"]["extra_recipients"] == "boss@site.com, manager@site.com"
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:195 | run_tests assertion L195
+  Functionality: Alert settings API
+  Expected: saved.json()["recipients"]["staff"] == ["officer@t.local", "boss@site.com", "manager@site.com"]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:204 | run_tests assertion L204
+  Functionality: Violation email: HIGH incident goes out; repeats are held back; LOW is ignored
+  Expected: len(outbox) == 1
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:206 | run_tests assertion L206
+  Functionality: Violation email: HIGH incident goes out; repeats are held back; LOW is ignored
+  Expected: message["Subject"] == "[VisionGuard] HIGH: Restricted zone violation at Site A"
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:207 | run_tests assertion L207
+  Functionality: Violation email: HIGH incident goes out; repeats are held back; LOW is ignored
+  Expected: message["To"] == "officer@t.local, boss@site.com, manager@site.com"
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:209 | run_tests assertion L209
+  Functionality: Violation email: HIGH incident goes out; repeats are held back; LOW is ignored
+  Expected: f"/officer/incidents?incident={alert_id}" in body and "Gate Cam" in body and "Person entered Site A (restricted area)" in body
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:213 | run_tests assertion L213
+  Functionality: Violation email: HIGH incident goes out; repeats are held back; LOW is ignored
+  Expected: len(outbox) == 1
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:215 | run_tests assertion L215
+  Functionality: Violation email: HIGH incident goes out; repeats are held back; LOW is ignored
+  Expected: [entry["status"] for entry in log[:2]] == ["skipped", "sent"]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:216 | run_tests assertion L216
+  Functionality: Violation email: HIGH incident goes out; repeats are held back; LOW is ignored
+  Expected: "less than 5 min" in log[0]["detail"]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:220 | run_tests assertion L220
+  Functionality: A different violation type at the same place is not held back.
+  Expected: len(outbox) == 2 and "PPE violation at Site A" in outbox[1]["Subject"]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:221 | run_tests assertion L221
+  Functionality: A different violation type at the same place is not held back.
+  Expected: "Missing helmet, vest" in _body(outbox[1])
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:229 | run_tests assertion L229
+  Functionality: Workers (opt-in) get their own email without the officer link.
+  Expected: [m["To"] for m in outbox] == ["officer@t.local", "worker@t.local"]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:230 | run_tests assertion L230
+  Functionality: Workers (opt-in) get their own email without the officer link.
+  Expected: outbox[1]["Subject"] == "[VisionGuard] Safety alert at Site A"
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:231 | run_tests assertion L231
+  Functionality: Workers (opt-in) get their own email without the officer link.
+  Expected: "/officer/incidents" not in _body(outbox[1]) and "/worker/instructions" in _body(outbox[1])
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:235 | run_tests assertion L235
+  Functionality: Officer-created incidents are emailed too.
+  Expected: manual.status_code == 201
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:236 | run_tests assertion L236
+  Functionality: Officer-created incidents are emailed too.
+  Expected: len(outbox) == 1 and outbox[0]["Subject"].startswith("[VisionGuard] CRITICAL:")
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:238 | run_tests assertion L238
+  Functionality: Officer-created incidents are emailed too.
+  Expected: store_record["violations"] == 1 and store_record["status"] == "pending"
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:246 | run_tests assertion L246
+  Functionality: Turning alerts off stops them.
+  Expected: outbox == []
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:251 | run_tests assertion L251
+  Functionality: Snapshot is embedded in the email
+  Expected: len(images) == 1 and images[0]["Content-ID"] == "<snapshot>"
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:256 | run_tests assertion L256
+  Functionality: Test email, daily summary (manual + scheduled once a day), camera alert
+  Expected: test.status_code == 200 and test.json()["detail"] == "Sent to officer@t.local."
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:257 | run_tests assertion L257
+  Functionality: Test email, daily summary (manual + scheduled once a day), camera alert
+  Expected: outbox[-1]["Subject"] == "[VisionGuard] Test alert"
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:259 | run_tests assertion L259
+  Functionality: Test email, daily summary (manual + scheduled once a day), camera alert
+  Expected: summary.status_code == 200
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:261 | run_tests assertion L261
+  Functionality: Test email, daily summary (manual + scheduled once a day), camera alert
+  Expected: sent["Subject"].startswith("[VisionGuard] Daily compliance summary")
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:263 | run_tests assertion L263
+  Functionality: Test email, daily summary (manual + scheduled once a day), camera alert
+  Expected: len(attachments) == 1 and b"Site A" in attachments[0].get_payload(decode=True)
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:264 | run_tests assertion L264
+  Functionality: Test email, daily summary (manual + scheduled once a day), camera alert
+  Expected: "Compliance rate" in _body(sent)
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:272 | run_tests assertion L272
+  Functionality: Test email, daily summary (manual + scheduled once a day), camera alert
+  Expected: alert_email_service.maybe_send_daily_summary(db, early) is None
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:273 | run_tests assertion L273
+  Functionality: Test email, daily summary (manual + scheduled once a day), camera alert
+  Expected: alert_email_service.maybe_send_daily_summary(db, late).status == "sent"
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:274 | run_tests assertion L274
+  Functionality: Test email, daily summary (manual + scheduled once a day), camera alert
+  Expected: alert_email_service.maybe_send_daily_summary(db, late.replace(hour=19)) is None
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:275 | run_tests assertion L275
+  Functionality: Test email, daily summary (manual + scheduled once a day), camera alert
+  Expected: len(outbox) == 1
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:279 | run_tests assertion L279
+  Functionality: Test email, daily summary (manual + scheduled once a day), camera alert
+  Expected: alert_email_service.send_camera_alert(db, cam_id, "Cannot open camera 0").status == "sent"
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:280 | run_tests assertion L280
+  Functionality: Test email, daily summary (manual + scheduled once a day), camera alert
+  Expected: alert_email_service.send_camera_alert(db, cam_id, "Cannot open camera 0") is None
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:281 | run_tests assertion L281
+  Functionality: Test email, daily summary (manual + scheduled once a day), camera alert
+  Expected: len(outbox) == 1 and "Camera feed unavailable: Gate Cam" in outbox[0]["Subject"]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:287 | run_tests assertion L287
+  Functionality: No recipients → the test button explains why.
+  Expected: nobody.status_code == 400 and "No recipients" in nobody.json()["detail"]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:298 | run_tests assertion L298
+  Functionality: Gmail failure is reported, not hidden.
+  Expected: failed.status_code == 502 and "connection refused" in failed.json()["detail"]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:304 | run_tests assertion L304
+  Functionality: Gmail not configured → clear message.
+  Expected: unconfigured.status_code == 400 and "Gmail is not set up" in unconfigured.json()["detail"]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_compliance_alerts.py:307 | run_tests assertion L307
+  Functionality: Deleting a location still works with compliance history.
+  Expected: client.delete(f"/admin/locations/{spare_id}", headers=headers["admin"]).status_code == 200
+  Actual: Assertion completed successfully (1 evaluation(s))
+RAW SCRIPT STDOUT:
+compliance + email alert tests passed
+RAW STDERR / EXECUTION EVIDENCE:
+Could not send email to ['officer@t.local']
+Traceback (most recent call last):
+  File "E:\9 semester\project\backend\services\email_service.py", line 112, in send_email_checked
+    transport(build_message(to, subject, text, html, **extras))
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\9 semester\project\backend\test_compliance_alerts.py", line 294, in broken
+    raise OSError("connection refused")
+OSError: connection refused
+Traceback (most recent call last):
+  File "<frozen os>", line 368, in walk
+PermissionError: [WinError 5] Access is denied: 'E:\\9 semester\\project\\backend\\test_reports\\visionguard-functional-pgjnq0ti'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<string>", line 74, in <module>
+    with tempfile.TemporaryDirectory(prefix="visionguard-functional-", dir=target.parent / "test_reports") as folder:
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\tempfile.py", line 946, in __exit__
+    self.cleanup()
+    ~~~~~~~~~~~~^^
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\tempfile.py", line 950, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\tempfile.py", line 930, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\shutil.py", line 790, in rmtree
+    return _rmtree_unsafe(path, onexc)
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\shutil.py", line 613, in _rmtree_unsafe
+    for dirpath, dirnames, filenames in results:
+                                        ^^^^^^^
+  File "<frozen os>", line 371, in walk
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\shutil.py", line 611, in onerror
+    onexc(os.scandir, err.filename, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\tempfile.py", line 902, in onexc
+    _resetperms(path)
+    ~~~~~~~~~~~^^^^^^
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\tempfile.py", line 286, in _resetperms
+    _dont_follow_symlinks(_os.chmod, path, 0o700)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\tempfile.py", line 275, in _dont_follow_symlinks
+    func(path, *args, follow_symlinks=False)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [WinError 5] Access is denied: 'E:\\9 semester\\project\\backend\\test_reports\\visionguard-functional-pgjnq0ti'
+
+==============================================================================
+test_ppe_rules.py
+Pass | test_ppe_rules.py:74 | run_tests assertion L74
+  Functionality: Rule labels -> analyzer items; no detectable PPE rule => check everything.
+  Expected: required_items_from_rules([]) == ALL_PPE_ITEMS == {"helmet", "vest", "gloves"}
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_ppe_rules.py:75 | run_tests assertion L75
+  Functionality: Rule labels -> analyzer items; no detectable PPE rule => check everything.
+  Expected: required_items_from_rules([_rule("Helmet")]) == {"helmet"}
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_ppe_rules.py:76 | run_tests assertion L76
+  Functionality: Rule labels -> analyzer items; no detectable PPE rule => check everything.
+  Expected: required_items_from_rules([_rule("Safety Vest"), _rule("Gloves")]) == {"vest", "gloves"}
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_ppe_rules.py:77 | run_tests assertion L77
+  Functionality: Rule labels -> analyzer items; no detectable PPE rule => check everything.
+  Expected: required_items_from_rules([_rule(None, restricted=True)]) == frozenset()
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_ppe_rules.py:78 | run_tests assertion L78
+  Functionality: Rule labels -> analyzer items; no detectable PPE rule => check everything.
+  Expected: required_items_from_rules([_rule("Helmet"), _rule(None, restricted=True)]) == frozenset()
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_ppe_rules.py:79 | run_tests assertion L79
+  Functionality: Rule labels -> analyzer items; no detectable PPE rule => check everything.
+  Expected: required_items_from_rules([_rule("Goggles"), _rule("Safety Boots")]) == ALL_PPE_ITEMS
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_ppe_rules.py:80 | run_tests assertion L80
+  Functionality: Rule labels -> analyzer items; no detectable PPE rule => check everything.
+  Expected: required_items_from_rules([_rule("Goggles"), _rule("Helmet")]) == {"helmet"}
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_ppe_rules.py:81 | run_tests assertion L81
+  Functionality: Rule labels -> analyzer items; no detectable PPE rule => check everything.
+  Expected: required_items_from_rules([_rule("All PPE")]) == ALL_PPE_ITEMS
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_ppe_rules.py:82 | run_tests assertion L82
+  Functionality: Rule labels -> analyzer items; no detectable PPE rule => check everything.
+  Expected: required_items_from_rules([_rule("No PPE")]) == frozenset()
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_ppe_rules.py:83 | run_tests assertion L83
+  Functionality: Rule labels -> analyzer items; no detectable PPE rule => check everything.
+  Expected: required_items_from_rules([_rule("No PPE"), _rule(None, restricted=True)]) == frozenset()
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_ppe_rules.py:87 | run_tests assertion L87
+  Functionality: The pipeline only turns required items into violations.
+  Expected: _confirmed_items(_stub_pipeline(missing)) == [("helmet", "vest", "gloves")]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_ppe_rules.py:88 | run_tests assertion L88
+  Functionality: The pipeline only turns required items into violations.
+  Expected: _confirmed_items(_stub_pipeline(missing, {"helmet"})) == [("helmet",)]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_ppe_rules.py:89 | run_tests assertion L89
+  Functionality: The pipeline only turns required items into violations.
+  Expected: _confirmed_items(_stub_pipeline(["gloves"], {"helmet", "vest"})) == []
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_ppe_rules.py:90 | run_tests assertion L90
+  Functionality: The pipeline only turns required items into violations.
+  Expected: _confirmed_items(_stub_pipeline(missing, ALL_PPE_ITEMS)) == [("helmet", "vest", "gloves")]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_ppe_rules.py:91 | run_tests assertion L91
+  Functionality: The pipeline only turns required items into violations.
+  Expected: _confirmed_items(_stub_pipeline(missing, frozenset())) == []
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_ppe_rules.py:99 | run_tests assertion L99
+  Functionality: Restricted location: whole-frame zone, no PPE -> only the entry violation.
+  Expected: [event["event_type"] for event in events] == ["RESTRICTED_ZONE_VIOLATION"]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_ppe_rules.py:100 | run_tests assertion L100
+  Functionality: Restricted location: whole-frame zone, no PPE -> only the entry violation.
+  Expected: events[0]["zone_id"] == "location-9"
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_ppe_rules.py:128 | run_tests assertion L128
+  Functionality: Admin API accepts only the three detected PPE types.
+  Expected: bad.status_code == 422
+  Actual: Assertion completed successfully (3 evaluation(s))
+Pass | test_ppe_rules.py:131 | run_tests assertion L131
+  Functionality: Restricted location: no PPE rules, whole camera view is the zone.
+  Expected: [z.name for z in load_enabled_zones_for_camera(store_cam_id, Session)] == ["Shelf"]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_ppe_rules.py:136 | run_tests assertion L136
+  Functionality: Restricted location: no PPE rules, whole camera view is the zone.
+  Expected: restricted.status_code == 201 and restricted.json()["ppe_type"] is None
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_ppe_rules.py:137 | run_tests assertion L137
+  Functionality: Restricted location: no PPE rules, whole camera view is the zone.
+  Expected: client.post("/admin/safety-rules", json={"location_id": store_id, "is_restricted_area": True, "severity_level": "High"}, headers=headers).status_code == 409
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_ppe_rules.py:140 | run_tests assertion L140
+  Functionality: Restricted location: no PPE rules, whole camera view is the zone.
+  Expected: blocked.status_code == 409
+  Actual: Assertion completed successfully (3 evaluation(s))
+Pass | test_ppe_rules.py:141 | run_tests assertion L141
+  Functionality: Restricted location: no PPE rules, whole camera view is the zone.
+  Expected: load_required_ppe_for_camera(store_cam_id, Session) == frozenset()
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_ppe_rules.py:143 | run_tests assertion L143
+  Functionality: Restricted location: no PPE rules, whole camera view is the zone.
+  Expected: [(z.zone_id, z.name, z.polygon) for z in zones] == [(f"location-{store_id}", "Restricted area: Store", FULL_FRAME_POLYGON)]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_ppe_rules.py:145 | run_tests assertion L145
+  Functionality: Restricted location: no PPE rules, whole camera view is the zone.
+  Expected: [z.zone_id for z in zone_reloader.poll()] == [f"location-{store_id}"]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_ppe_rules.py:146 | run_tests assertion L146
+  Functionality: Restricted location: no PPE rules, whole camera view is the zone.
+  Expected: client.delete(f"/admin/safety-rules/{restricted.json()['id']}", headers=headers).status_code == 200
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_ppe_rules.py:147 | run_tests assertion L147
+  Functionality: Restricted location: no PPE rules, whole camera view is the zone.
+  Expected: load_required_ppe_for_camera(store_cam_id, Session) == ALL_PPE_ITEMS
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_ppe_rules.py:149 | run_tests assertion L149
+  Functionality: Restricted location: no PPE rules, whole camera view is the zone.
+  Expected: [z.name for z in zone_reloader.poll()] == ["Shelf"]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_ppe_rules.py:152 | run_tests assertion L152
+  Functionality: A camera's required PPE follows its location's rules.
+  Expected: load_required_ppe_for_camera(webcam_id, Session) == ALL_PPE_ITEMS
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_ppe_rules.py:154 | run_tests assertion L154
+  Functionality: A camera's required PPE follows its location's rules.
+  Expected: helmet.status_code == 201
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_ppe_rules.py:155 | run_tests assertion L155
+  Functionality: A camera's required PPE follows its location's rules.
+  Expected: load_required_ppe_for_camera(webcam_id, Session) == {"helmet"}
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_ppe_rules.py:156 | run_tests assertion L156
+  Functionality: A camera's required PPE follows its location's rules.
+  Expected: load_required_ppe_for_camera(yard_cam_id, Session) == ALL_PPE_ITEMS
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_ppe_rules.py:158 | run_tests assertion L158
+  Functionality: A camera's required PPE follows its location's rules.
+  Expected: blocked.status_code == 409
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_ppe_rules.py:169 | run_tests assertion L169
+  Functionality: "None" needs no severity: it is optional and stored as a neutral Low.
+  Expected: none_rule.status_code == 201 and none_rule.json()["severity_level"] == "Low"
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_ppe_rules.py:170 | run_tests assertion L170
+  Functionality: "None" needs no severity: it is optional and stored as a neutral Low.
+  Expected: load_required_ppe_for_camera(yard_cam_id, Session) == frozenset()
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_ppe_rules.py:172 | run_tests assertion L172
+  Functionality: "None" needs no severity: it is optional and stored as a neutral Low.
+  Expected: conflict.status_code == 409
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_ppe_rules.py:174 | run_tests assertion L174
+  Functionality: "None" needs no severity: it is optional and stored as a neutral Low.
+  Expected: conflict.status_code == 409
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_ppe_rules.py:176 | run_tests assertion L176
+  Functionality: "None" needs no severity: it is optional and stored as a neutral Low.
+  Expected: all_ppe.status_code == 201
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_ppe_rules.py:177 | run_tests assertion L177
+  Functionality: "None" needs no severity: it is optional and stored as a neutral Low.
+  Expected: load_required_ppe_for_camera(webcam_id, Session) == ALL_PPE_ITEMS
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_ppe_rules.py:178 | run_tests assertion L178
+  Functionality: "None" needs no severity: it is optional and stored as a neutral Low.
+  Expected: client.delete(f"/admin/safety-rules/{all_ppe.json()['id']}", headers=headers).status_code == 200
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_ppe_rules.py:183 | run_tests assertion L183
+  Functionality: A running session picks up rule changes.
+  Expected: reloader.load() == {"helmet"}
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_ppe_rules.py:185 | run_tests assertion L185
+  Functionality: A running session picks up rule changes.
+  Expected: reloader.poll() is None
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_ppe_rules.py:186 | run_tests assertion L186
+  Functionality: A running session picks up rule changes.
+  Expected: client.post("/admin/safety-rules", json={"location_id": block_id, "ppe_type": "Safety Vest", "severity_level": "High"}, headers=headers).status_code == 201
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_ppe_rules.py:188 | run_tests assertion L188
+  Functionality: A running session picks up rule changes.
+  Expected: reloader.poll() == {"helmet", "vest"}
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_ppe_rules.py:189 | run_tests assertion L189
+  Functionality: A running session picks up rule changes.
+  Expected: client.delete(f"/admin/safety-rules/{helmet.json()['id']}", headers=headers).status_code == 200
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_ppe_rules.py:191 | run_tests assertion L191
+  Functionality: A running session picks up rule changes.
+  Expected: reloader.poll() == {"vest"}
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_ppe_rules.py:195 | run_tests assertion L195
+  Functionality: CLI: --camera-db-id uses location rules; no camera uses all items.
+  Expected: resolve_required_ppe(Namespace(camera_db_id=None, zone_reload_seconds=5.0))[0] is None
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_ppe_rules.py:197 | run_tests assertion L197
+  Functionality: CLI: --camera-db-id uses location rules; no camera uses all items.
+  Expected: items == {"vest"} and cli_reloader is not None and "vest" in description
+  Actual: Assertion completed successfully (1 evaluation(s))
+RAW SCRIPT STDOUT:
+PPE safety-rule tests passed:
+  - rule labels map to helmet/vest/gloves; All PPE; None; no PPE rule => all three
+  - None cannot be combined with PPE rules on one location
+  - restricted location: no PPE rules/checks, whole view is a restricted zone
+  - pipeline confirms only required missing items
+  - Admin API rejects undetectable PPE types
+  - camera -> location -> required PPE, CLI resolution, runtime reload
+RAW STDERR / EXECUTION EVIDENCE:
+Ignoring safety rule 1: PPE type 'Goggles' is not detected
+Ignoring safety rule 1: PPE type 'Safety Boots' is not detected
+Ignoring safety rule 1: PPE type 'Goggles' is not detected
+Traceback (most recent call last):
+  File "<frozen os>", line 368, in walk
+PermissionError: [WinError 5] Access is denied: 'E:\\9 semester\\project\\backend\\test_reports\\visionguard-functional-g067nj_m'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<string>", line 74, in <module>
+    with tempfile.TemporaryDirectory(prefix="visionguard-functional-", dir=target.parent / "test_reports") as folder:
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\tempfile.py", line 946, in __exit__
+    self.cleanup()
+    ~~~~~~~~~~~~^^
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\tempfile.py", line 950, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\tempfile.py", line 930, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\shutil.py", line 790, in rmtree
+    return _rmtree_unsafe(path, onexc)
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\shutil.py", line 613, in _rmtree_unsafe
+    for dirpath, dirnames, filenames in results:
+                                        ^^^^^^^
+  File "<frozen os>", line 371, in walk
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\shutil.py", line 611, in onerror
+    onexc(os.scandir, err.filename, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\tempfile.py", line 902, in onexc
+    _resetperms(path)
+    ~~~~~~~~~~~^^^^^^
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\tempfile.py", line 286, in _resetperms
+    _dont_follow_symlinks(_os.chmod, path, 0o700)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\tempfile.py", line 275, in _dont_follow_symlinks
+    func(path, *args, follow_symlinks=False)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [WinError 5] Access is denied: 'E:\\9 semester\\project\\backend\\test_reports\\visionguard-functional-g067nj_m'
+
+==============================================================================
+test_restricted_zones.py
+Pass | test_restricted_zones.py:87 | _login assertion L87
+  Functionality: _login
+  Expected: response.status_code == 200
+  Actual: Assertion completed successfully (3 evaluation(s))
+Pass | test_restricted_zones.py:125 | run_isolated_tests assertion L125
+  Functionality: Camera with zero zones: empty lists, PPE-only pipeline configuration.
+  Expected: client.get(zones_url, headers=admin_headers).json() == []
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_restricted_zones.py:127 | run_isolated_tests assertion L127
+  Functionality: Camera with zero zones: empty lists, PPE-only pipeline configuration.
+  Expected: empty.status_code == 200 and empty.json() == []
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_restricted_zones.py:129 | run_isolated_tests assertion L129
+  Functionality: Camera with zero zones: empty lists, PPE-only pipeline configuration.
+  Expected: load_enabled_zones(db, empty_camera_id) == []
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_restricted_zones.py:133 | run_isolated_tests assertion L133
+  Functionality: Create a valid zone; points are stored normalized as floats.
+  Expected: created.status_code == 201
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_restricted_zones.py:135 | run_isolated_tests assertion L135
+  Functionality: Create a valid zone; points are stored normalized as floats.
+  Expected: heavy["name"] == "Heavy Machinery Area"
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_restricted_zones.py:136 | run_isolated_tests assertion L136
+  Functionality: Create a valid zone; points are stored normalized as floats.
+  Expected: heavy["camera_id"] == camera_id and heavy["enabled"] is True
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_restricted_zones.py:137 | run_isolated_tests assertion L137
+  Functionality: Create a valid zone; points are stored normalized as floats.
+  Expected: heavy["polygon_points"] == SQUARE
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_restricted_zones.py:139 | run_isolated_tests assertion L139
+  Functionality: Create a valid zone; points are stored normalized as floats.
+  Expected: integer_corners.status_code == 201
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_restricted_zones.py:140 | run_isolated_tests assertion L140
+  Functionality: Create a valid zone; points are stored normalized as floats.
+  Expected: integer_corners.json()["polygon_points"] == [[0.0, 0.0], [1.0, 0.0], [0.0, 1.0]]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_restricted_zones.py:142 | run_isolated_tests assertion L142
+  Functionality: Create a valid zone; points are stored normalized as floats.
+  Expected: loading.status_code == 201 and loading.json()["enabled"] is False
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_restricted_zones.py:161 | run_isolated_tests assertion L161
+  Functionality: Validation: reject malformed polygons with readable string details.
+  Expected: response.status_code == 422
+  Actual: Assertion completed successfully (12 evaluation(s))
+Pass | test_restricted_zones.py:162 | run_isolated_tests assertion L162
+  Functionality: Validation: reject malformed polygons with readable string details.
+  Expected: isinstance(response.json()["detail"], str)
+  Actual: Assertion completed successfully (12 evaluation(s))
+Pass | test_restricted_zones.py:168 | run_isolated_tests assertion L168
+  Functionality: Validation: reject malformed polygons with readable string details.
+  Expected: nan_response.status_code == 422
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_restricted_zones.py:169 | run_isolated_tests assertion L169
+  Functionality: Validation: reject malformed polygons with readable string details.
+  Expected: client.post("/admin/cameras/99999/restricted-zones", json={"name": "X", "polygon_points": SQUARE}, headers=admin_headers).status_code == 404
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_restricted_zones.py:173 | run_isolated_tests assertion L173
+  Functionality: Multiple zones; Officer sees enabled ones only.
+  Expected: [zone["name"] for zone in listing] == ["Heavy Machinery Area", "Electrical Panel Area", "Loading Area"]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_restricted_zones.py:175 | run_isolated_tests assertion L175
+  Functionality: Multiple zones; Officer sees enabled ones only.
+  Expected: [zone["name"] for zone in officer_view] == ["Heavy Machinery Area", "Electrical Panel Area"]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_restricted_zones.py:176 | run_isolated_tests assertion L176
+  Functionality: Multiple zones; Officer sees enabled ones only.
+  Expected: client.get("/officer/cameras/99999/restricted-zones", headers=officer_headers).status_code == 404
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_restricted_zones.py:181 | run_isolated_tests assertion L181
+  Functionality: Enable/disable, rename, and redraw.
+  Expected: disabled.status_code == 200 and disabled.json()["enabled"] is False
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_restricted_zones.py:183 | run_isolated_tests assertion L183
+  Functionality: Enable/disable, rename, and redraw.
+  Expected: [zone["name"] for zone in officer_view] == ["Electrical Panel Area"]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_restricted_zones.py:185 | run_isolated_tests assertion L185
+  Functionality: Enable/disable, rename, and redraw.
+  Expected: redrawn.status_code == 200
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_restricted_zones.py:186 | run_isolated_tests assertion L186
+  Functionality: Enable/disable, rename, and redraw.
+  Expected: redrawn.json()["name"] == "Heavy Machinery" and redrawn.json()["enabled"] is True
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_restricted_zones.py:187 | run_isolated_tests assertion L187
+  Functionality: Enable/disable, rename, and redraw.
+  Expected: redrawn.json()["polygon_points"][0] == [0.2, 0.2]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_restricted_zones.py:188 | run_isolated_tests assertion L188
+  Functionality: Enable/disable, rename, and redraw.
+  Expected: client.patch(zone_url, json={"polygon_points": [[0.2, 0.2], [0.8, 0.8]]}, headers=admin_headers).status_code == 422
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_restricted_zones.py:189 | run_isolated_tests assertion L189
+  Functionality: Enable/disable, rename, and redraw.
+  Expected: client.patch(zone_url, json={"name": ""}, headers=admin_headers).status_code == 422
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_restricted_zones.py:190 | run_isolated_tests assertion L190
+  Functionality: Enable/disable, rename, and redraw.
+  Expected: client.patch(f"/admin/cameras/{empty_camera_id}/restricted-zones/{heavy['id']}", json={"enabled": False}, headers=admin_headers).status_code == 404
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_restricted_zones.py:195 | run_isolated_tests assertion L195
+  Functionality: Role separation: only Admin may modify; Worker cannot view.
+  Expected: client.get(zones_url, headers=headers).status_code == 403
+  Actual: Assertion completed successfully (2 evaluation(s))
+Pass | test_restricted_zones.py:196 | run_isolated_tests assertion L196
+  Functionality: Role separation: only Admin may modify; Worker cannot view.
+  Expected: client.post(zones_url, json=zone_payload, headers=headers).status_code == 403
+  Actual: Assertion completed successfully (2 evaluation(s))
+Pass | test_restricted_zones.py:197 | run_isolated_tests assertion L197
+  Functionality: Role separation: only Admin may modify; Worker cannot view.
+  Expected: client.patch(zone_url, json={"enabled": False}, headers=headers).status_code == 403
+  Actual: Assertion completed successfully (2 evaluation(s))
+Pass | test_restricted_zones.py:198 | run_isolated_tests assertion L198
+  Functionality: Role separation: only Admin may modify; Worker cannot view.
+  Expected: client.delete(zone_url, headers=headers).status_code == 403
+  Actual: Assertion completed successfully (2 evaluation(s))
+Pass | test_restricted_zones.py:199 | run_isolated_tests assertion L199
+  Functionality: Role separation: only Admin may modify; Worker cannot view.
+  Expected: client.get(f"/admin/cameras/{camera_id}/snapshot", headers=headers).status_code == 403
+  Actual: Assertion completed successfully (2 evaluation(s))
+Pass | test_restricted_zones.py:200 | run_isolated_tests assertion L200
+  Functionality: Role separation: only Admin may modify; Worker cannot view.
+  Expected: client.get(f"/officer/cameras/{camera_id}/restricted-zones", headers=worker_headers).status_code == 403
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_restricted_zones.py:201 | run_isolated_tests assertion L201
+  Functionality: Role separation: only Admin may modify; Worker cannot view.
+  Expected: client.get(zones_url, headers={"Authorization": "Bearer invalid"}).status_code == 401
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_restricted_zones.py:205 | run_isolated_tests assertion L205
+  Functionality: Snapshot: authenticated JPEG of the camera's current/first frame.
+  Expected: snapshot.status_code == 200
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_restricted_zones.py:206 | run_isolated_tests assertion L206
+  Functionality: Snapshot: authenticated JPEG of the camera's current/first frame.
+  Expected: snapshot.headers["content-type"] == "image/jpeg"
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_restricted_zones.py:208 | run_isolated_tests assertion L208
+  Functionality: Snapshot: authenticated JPEG of the camera's current/first frame.
+  Expected: decoded is not None and decoded.shape[:2] == (90, 160)
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_restricted_zones.py:209 | run_isolated_tests assertion L209
+  Functionality: Snapshot: authenticated JPEG of the camera's current/first frame.
+  Expected: client.get(f"/admin/cameras/{broken_camera_id}/snapshot", headers=admin_headers).status_code == 503
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_restricted_zones.py:210 | run_isolated_tests assertion L210
+  Functionality: Snapshot: authenticated JPEG of the camera's current/first frame.
+  Expected: client.get("/admin/cameras/99999/snapshot", headers=admin_headers).status_code == 404
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_restricted_zones.py:216 | run_isolated_tests assertion L216
+  Functionality: DB rows convert to the existing AI RestrictedZone and drive ZoneAnalyzer.
+  Expected: isinstance(converted, AnalyzerZone)
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_restricted_zones.py:217 | run_isolated_tests assertion L217
+  Functionality: DB rows convert to the existing AI RestrictedZone and drive ZoneAnalyzer.
+  Expected: converted.zone_id == str(heavy["id"]) and converted.name == "Heavy Machinery"
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_restricted_zones.py:218 | run_isolated_tests assertion L218
+  Functionality: DB rows convert to the existing AI RestrictedZone and drive ZoneAnalyzer.
+  Expected: converted.normalized and converted.enabled
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_restricted_zones.py:220 | run_isolated_tests assertion L220
+  Functionality: DB rows convert to the existing AI RestrictedZone and drive ZoneAnalyzer.
+  Expected: [zone.name for zone in enabled_zones] == ["Heavy Machinery", "Electrical Panel Area"]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_restricted_zones.py:222 | run_isolated_tests assertion L222
+  Functionality: DB rows convert to the existing AI RestrictedZone and drive ZoneAnalyzer.
+  Expected: analyzer.resolve_zones(1280, 720)[0].pixel_polygon[0] == (256.0, 144.0)
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_restricted_zones.py:227 | run_isolated_tests assertion L227
+  Functionality: DB rows convert to the existing AI RestrictedZone and drive ZoneAnalyzer.
+  Expected: statuses[1].inside_zone_names == ["Heavy Machinery"]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_restricted_zones.py:228 | run_isolated_tests assertion L228
+  Functionality: DB rows convert to the existing AI RestrictedZone and drive ZoneAnalyzer.
+  Expected: statuses[2].inside_zone_ids == []
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_restricted_zones.py:231 | run_isolated_tests assertion L231
+  Functionality: DB rows convert to the existing AI RestrictedZone and drive ZoneAnalyzer.
+  Expected: not engine_.update({1: statuses[1].inside_zone_ids}, 1.4).events
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_restricted_zones.py:233 | run_isolated_tests assertion L233
+  Functionality: DB rows convert to the existing AI RestrictedZone and drive ZoneAnalyzer.
+  Expected: [(event.zone_id, event.zone_name) for event in events] == [(str(heavy["id"]), "Heavy Machinery")]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_restricted_zones.py:239 | run_isolated_tests assertion L239
+  Functionality: Pipeline zone swap without YOLO: DB zones on, then PPE only.
+  Expected: len(pipeline.zone_analyzer.enabled_zones) == 2 and pipeline.zone_violation_engine is not None
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_restricted_zones.py:241 | run_isolated_tests assertion L241
+  Functionality: Pipeline zone swap without YOLO: DB zones on, then PPE only.
+  Expected: pipeline.zone_analyzer is None and pipeline.zone_violation_engine is None
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_restricted_zones.py:247 | run_isolated_tests assertion L247
+  Functionality: Zone source precedence and runtime reload against this test database.
+  Expected: reloader is None and source.startswith("JSON") and zones[0].zone_id == "zone_1"
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_restricted_zones.py:249 | run_isolated_tests assertion L249
+  Functionality: Zone source precedence and runtime reload against this test database.
+  Expected: source == f"database camera {camera_id}" and [zone.name for zone in zones] == ["Heavy Machinery", "Electrical Panel Area"]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_restricted_zones.py:251 | run_isolated_tests assertion L251
+  Functionality: Zone source precedence and runtime reload against this test database.
+  Expected: zones is None and reloader is not None
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_restricted_zones.py:252 | run_isolated_tests assertion L252
+  Functionality: Zone source precedence and runtime reload against this test database.
+  Expected: resolve_zone_configuration(Namespace(zones=None, camera_db_id=None, **base_args)) == (None, None, "none (PPE only)")
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_restricted_zones.py:261 | run_isolated_tests assertion L261
+  Functionality: Zone source precedence and runtime reload against this test database.
+  Expected: len(reloader.load()) == 2
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_restricted_zones.py:263 | run_isolated_tests assertion L263
+  Functionality: Zone source precedence and runtime reload against this test database.
+  Expected: reloader.poll() is None
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_restricted_zones.py:266 | run_isolated_tests assertion L266
+  Functionality: Zone source precedence and runtime reload against this test database.
+  Expected: reloader.poll() is None
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_restricted_zones.py:268 | run_isolated_tests assertion L268
+  Functionality: Zone source precedence and runtime reload against this test database.
+  Expected: [zone.name for zone in reloader.poll()] == ["Heavy Machinery"]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_restricted_zones.py:271 | run_isolated_tests assertion L271
+  Functionality: Zone source precedence and runtime reload against this test database.
+  Expected: reloader.poll() == []
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_restricted_zones.py:274 | run_isolated_tests assertion L274
+  Functionality: Delete one zone, then delete the camera: no orphan zone rows remain.
+  Expected: client.delete(f"{zones_url}/{loading.json()['id']}", headers=admin_headers).status_code == 200
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_restricted_zones.py:275 | run_isolated_tests assertion L275
+  Functionality: Delete one zone, then delete the camera: no orphan zone rows remain.
+  Expected: client.delete(f"{zones_url}/{loading.json()['id']}", headers=admin_headers).status_code == 404
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_restricted_zones.py:276 | run_isolated_tests assertion L276
+  Functionality: Delete one zone, then delete the camera: no orphan zone rows remain.
+  Expected: len(client.get(zones_url, headers=admin_headers).json()) == 2
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_restricted_zones.py:277 | run_isolated_tests assertion L277
+  Functionality: Delete one zone, then delete the camera: no orphan zone rows remain.
+  Expected: client.delete(f"/admin/cameras/{camera_id}", headers=admin_headers).status_code == 200
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_restricted_zones.py:279 | run_isolated_tests assertion L279
+  Functionality: Delete one zone, then delete the camera: no orphan zone rows remain.
+  Expected: db.query(models.RestrictedZone).filter(models.RestrictedZone.camera_id == camera_id).count() == 0
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_restricted_zones.py:280 | run_isolated_tests assertion L280
+  Functionality: Delete one zone, then delete the camera: no orphan zone rows remain.
+  Expected: db.query(models.RestrictedZone).count() == 0
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_restricted_zones.py:281 | run_isolated_tests assertion L281
+  Functionality: Delete one zone, then delete the camera: no orphan zone rows remain.
+  Expected: db.get(models.Location, location_id) is not None
+  Actual: Assertion completed successfully (1 evaluation(s))
+Blocked | test_restricted_zones.py:316 | run_postgres_transaction_test assertion L316
+  Functionality: Delete one zone, then delete the camera: no orphan zone rows remain.
+  Expected: [z.polygon for z in loaded] == [tuple(tuple(point) for point in SQUARE)]
+  Actual: Optional PostgreSQL check not executed
+Blocked | test_restricted_zones.py:317 | run_postgres_transaction_test assertion L317
+  Functionality: Delete one zone, then delete the camera: no orphan zone rows remain.
+  Expected: loaded[0].zone_id == str(zone.id)
+  Actual: Optional PostgreSQL check not executed
+Blocked | test_restricted_zones.py:320 | run_postgres_transaction_test assertion L320
+  Functionality: Delete one zone, then delete the camera: no orphan zone rows remain.
+  Expected: db.query(models.RestrictedZone).filter(models.RestrictedZone.id == zone.id).count() == 0
+  Actual: Optional PostgreSQL check not executed
+RAW SCRIPT STDOUT:
+Isolated restricted-zone tests passed:
+  - create valid zones; multiple zones per camera; zero-zone cameras
+  - reject <3 points, out-of-range, zero-area, non-numeric, NaN, and malformed JSON
+  - enable/disable, rename, redraw, delete, camera-scoped zone IDs
+  - Admin-only writes; Officer read-only enabled zones; Worker rejected
+  - authenticated camera snapshot and graceful source errors
+  - DB rows -> existing RestrictedZone -> ZoneAnalyzer -> temporal confirmation
+  - JSON vs DB precedence, PPE-only fallback, runtime reload polling
+  - camera deletion cascades to its zones
+RAW STDERR / EXECUTION EVIDENCE:
+(none)
+
+==============================================================================
+test_incident_persistence.py
+Pass | test_incident_persistence.py:206 | run_isolated_tests assertion L206
+  Functionality: run_isolated_tests
+  Expected: created
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:207 | run_isolated_tests assertion L207
+  Functionality: run_isolated_tests
+  Expected: ppe.camera_id == camera.id
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:208 | run_isolated_tests assertion L208
+  Functionality: run_isolated_tests
+  Expected: ppe.location_id == location.id
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:209 | run_isolated_tests assertion L209
+  Functionality: run_isolated_tests
+  Expected: ppe.track_id == 7
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:210 | run_isolated_tests assertion L210
+  Functionality: run_isolated_tests
+  Expected: ppe.severity_level == "HIGH"
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:211 | run_isolated_tests assertion L211
+  Functionality: run_isolated_tests
+  Expected: ppe.missing_items == ["helmet", "gloves"]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:212 | run_isolated_tests assertion L212
+  Functionality: run_isolated_tests
+  Expected: ppe.zone_id is None and ppe.zone_name is None
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:213 | run_isolated_tests assertion L213
+  Functionality: run_isolated_tests
+  Expected: ppe.incident_metadata["confirmation_duration_seconds"] == 2.0
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:214 | run_isolated_tests assertion L214
+  Functionality: run_isolated_tests
+  Expected: not Path(ppe.evidence_path).is_absolute()
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:217 | run_isolated_tests assertion L217
+  Functionality: run_isolated_tests
+  Expected: not duplicate_created
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:218 | run_isolated_tests assertion L218
+  Functionality: run_isolated_tests
+  Expected: duplicate.id == ppe.id
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:219 | run_isolated_tests assertion L219
+  Functionality: run_isolated_tests
+  Expected: db.query(models.Incident).filter( models.Incident.incident_uuid == ppe_payload["incident_id"] ).count() == 1
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:232 | run_isolated_tests assertion L232
+  Functionality: run_isolated_tests
+  Expected: created
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:233 | run_isolated_tests assertion L233
+  Functionality: run_isolated_tests
+  Expected: zone.missing_items == []
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:234 | run_isolated_tests assertion L234
+  Functionality: run_isolated_tests
+  Expected: zone.zone_id == "zone_1"
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:235 | run_isolated_tests assertion L235
+  Functionality: run_isolated_tests
+  Expected: zone.zone_name == "Restricted Area"
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:236 | run_isolated_tests assertion L236
+  Functionality: run_isolated_tests
+  Expected: zone.severity_level == "HIGH"
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:268 | run_isolated_tests assertion L268
+  Functionality: run_isolated_tests
+  Expected: demo_response.status_code == 401
+  Actual: Assertion completed successfully (3 evaluation(s))
+Pass | test_incident_persistence.py:274 | run_isolated_tests assertion L274
+  Functionality: run_isolated_tests
+  Expected: login.status_code == 200
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:281 | run_isolated_tests assertion L281
+  Functionality: run_isolated_tests
+  Expected: stream_url_response.status_code == 200
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:285 | run_isolated_tests assertion L285
+  Functionality: run_isolated_tests
+  Expected: stream_claims["purpose"] == "camera_stream"
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:286 | run_isolated_tests assertion L286
+  Functionality: run_isolated_tests
+  Expected: stream_claims["camera_id"] == camera_db_id
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:287 | run_isolated_tests assertion L287
+  Functionality: run_isolated_tests
+  Expected: client.get(f"/officer/cameras/{camera_db_id}/stream-url").status_code == 422
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:288 | run_isolated_tests assertion L288
+  Functionality: run_isolated_tests
+  Expected: client.get( f"/officer/cameras/{offline_camera_id}/stream-url", headers=headers, ).status_code == 409
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:292 | run_isolated_tests assertion L292
+  Functionality: run_isolated_tests
+  Expected: client.get( f"/officer/cameras/{unavailable_camera_id}/stream-url", headers=headers, ).status_code == 503
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:296 | run_isolated_tests assertion L296
+  Functionality: run_isolated_tests
+  Expected: client.get( "/officer/cameras/99999/stream-url", headers=headers, ).status_code == 404
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:304 | run_isolated_tests assertion L304
+  Functionality: run_isolated_tests
+  Expected: invalid_stream.status_code == 403
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:309 | run_isolated_tests assertion L309
+  Functionality: run_isolated_tests
+  Expected: first_chunk.startswith(b"--frame\r\nContent-Type: image/jpeg")
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:310 | run_isolated_tests assertion L310
+  Functionality: run_isolated_tests
+  Expected: b"\xff\xd8" in first_chunk and b"\xff\xd9" in first_chunk
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:312 | run_isolated_tests assertion L312
+  Functionality: run_isolated_tests
+  Expected: not capture.isOpened()
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:319 | run_isolated_tests assertion L319
+  Functionality: run_isolated_tests
+  Expected: listing.status_code == 200
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:320 | run_isolated_tests assertion L320
+  Functionality: run_isolated_tests
+  Expected: len(listing.json()) == 2
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:322 | run_isolated_tests assertion L322
+  Functionality: run_isolated_tests
+  Expected: persisted["missing_items"] == ["helmet", "gloves"]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:323 | run_isolated_tests assertion L323
+  Functionality: run_isolated_tests
+  Expected: persisted["severity"] == "HIGH"
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:327 | run_isolated_tests assertion L327
+  Functionality: run_isolated_tests
+  Expected: detail.status_code == 200
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:328 | run_isolated_tests assertion L328
+  Functionality: run_isolated_tests
+  Expected: detail.json()["metadata"]["confirmation_duration_seconds"] == 2.0
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:329 | run_isolated_tests assertion L329
+  Functionality: run_isolated_tests
+  Expected: detail.json()["zone_id"] is None
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:334 | run_isolated_tests assertion L334
+  Functionality: run_isolated_tests
+  Expected: uuid_detail.status_code == 200
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:335 | run_isolated_tests assertion L335
+  Functionality: run_isolated_tests
+  Expected: uuid_detail.json()["id"] == ppe_db_id
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:342 | run_isolated_tests assertion L342
+  Functionality: run_isolated_tests
+  Expected: updated.status_code == 200
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:343 | run_isolated_tests assertion L343
+  Functionality: run_isolated_tests
+  Expected: updated.json()["status"] == "in_progress"
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:344 | run_isolated_tests assertion L344
+  Functionality: run_isolated_tests
+  Expected: updated.json()["officer_notes"] == "Reviewed by safety officer"
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:347 | run_isolated_tests assertion L347
+  Functionality: run_isolated_tests
+  Expected: evidence.status_code == 200
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:348 | run_isolated_tests assertion L348
+  Functionality: run_isolated_tests
+  Expected: evidence.headers["content-type"].startswith("image/jpeg")
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:349 | run_isolated_tests assertion L349
+  Functionality: run_isolated_tests
+  Expected: evidence.content
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:351 | run_isolated_tests assertion L351
+  Functionality: run_isolated_tests
+  Expected: signed_evidence.status_code == 200
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:353 | run_isolated_tests assertion L353
+  Functionality: run_isolated_tests
+  Expected: unauthenticated_evidence.status_code == 401
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:358 | run_isolated_tests assertion L358
+  Functionality: run_isolated_tests
+  Expected: traversal.status_code == 404
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:370 | run_isolated_tests assertion L370
+  Functionality: run_isolated_tests
+  Expected: action.status_code == 201
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:376 | run_isolated_tests assertion L376
+  Functionality: run_isolated_tests
+  Expected: action_update.status_code == 200
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:377 | run_isolated_tests assertion L377
+  Functionality: run_isolated_tests
+  Expected: action_update.json()["description"] == "PPE controls inspected"
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:383 | run_isolated_tests assertion L383
+  Functionality: run_isolated_tests
+  Expected: invalid_action_status.status_code == 422
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:394 | run_isolated_tests assertion L394
+  Functionality: run_isolated_tests
+  Expected: missing_assignee.status_code == 404
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:404 | run_isolated_tests assertion L404
+  Functionality: run_isolated_tests
+  Expected: role_login.status_code == 200
+  Actual: Assertion completed successfully (2 evaluation(s))
+Pass | test_incident_persistence.py:409 | run_isolated_tests assertion L409
+  Functionality: run_isolated_tests
+  Expected: role_response.status_code == 200
+  Actual: Assertion completed successfully (2 evaluation(s))
+Pass | test_incident_persistence.py:420 | run_isolated_tests assertion L420
+  Functionality: run_isolated_tests
+  Expected: worker_instructions.status_code == 200
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:421 | run_isolated_tests assertion L421
+  Functionality: run_isolated_tests
+  Expected: {item["location_id"] for item in worker_instructions.json()} == {assigned_location_id}
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:426 | run_isolated_tests assertion L426
+  Functionality: run_isolated_tests
+  Expected: stored_instruction["acknowledgeable"] is True
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:427 | run_isolated_tests assertion L427
+  Functionality: run_isolated_tests
+  Expected: stored_instruction["acknowledged"] is False
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:428 | run_isolated_tests assertion L428
+  Functionality: run_isolated_tests
+  Expected: all(item["instruction_id"] != denied_instruction_id for item in worker_instructions.json())
+  Actual: Assertion completed successfully (4 evaluation(s))
+Pass | test_incident_persistence.py:434 | run_isolated_tests assertion L434
+  Functionality: run_isolated_tests
+  Expected: acknowledged.status_code == 200
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:435 | run_isolated_tests assertion L435
+  Functionality: run_isolated_tests
+  Expected: acknowledged.json()["created"] is True
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:441 | run_isolated_tests assertion L441
+  Functionality: run_isolated_tests
+  Expected: duplicate_acknowledgement.status_code == 200
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:442 | run_isolated_tests assertion L442
+  Functionality: run_isolated_tests
+  Expected: duplicate_acknowledgement.json()["created"] is False
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:443 | run_isolated_tests assertion L443
+  Functionality: run_isolated_tests
+  Expected: duplicate_acknowledgement.json()["id"] == acknowledgement_id
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:445 | run_isolated_tests assertion L445
+  Functionality: run_isolated_tests
+  Expected: verification_db.query(models.Acknowledgement).filter( models.Acknowledgement.worker_id == worker_id, models.Acknowledgement.instruction_id == allowed_instruction_id, ).count() == 1
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:457 | run_isolated_tests assertion L457
+  Functionality: run_isolated_tests
+  Expected: refreshed_stored["acknowledged"] is True
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:458 | run_isolated_tests assertion L458
+  Functionality: run_isolated_tests
+  Expected: refreshed_stored["acknowledged_at"] is not None
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:463 | run_isolated_tests assertion L463
+  Functionality: run_isolated_tests
+  Expected: forbidden_acknowledgement.status_code == 403
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:468 | run_isolated_tests assertion L468
+  Functionality: run_isolated_tests
+  Expected: officer_cannot_acknowledge.status_code == 403
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:486 | run_isolated_tests assertion L486
+  Functionality: run_isolated_tests
+  Expected: created_user.status_code == 201
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:492 | run_isolated_tests assertion L492
+  Functionality: run_isolated_tests
+  Expected: user_update.status_code == 200 and user_update.json()["status"] == "inactive"
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:493 | run_isolated_tests assertion L493
+  Functionality: run_isolated_tests
+  Expected: client.delete( f"/admin/users/{created_user.json()['id']}", headers=admin_headers, ).status_code == 200
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:503 | run_isolated_tests assertion L503
+  Functionality: run_isolated_tests
+  Expected: created_location.status_code == 201
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:515 | run_isolated_tests assertion L515
+  Functionality: run_isolated_tests
+  Expected: created_camera.status_code == 201
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:526 | run_isolated_tests assertion L526
+  Functionality: run_isolated_tests
+  Expected: created_rule.status_code == 201
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:532 | run_isolated_tests assertion L532
+  Functionality: run_isolated_tests
+  Expected: created_assignment.status_code == 201
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:533 | run_isolated_tests assertion L533
+  Functionality: run_isolated_tests
+  Expected: client.delete( f"/admin/worker-locations/{created_assignment.json()['id']}", headers=admin_headers, ).status_code == 200
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:537 | run_isolated_tests assertion L537
+  Functionality: run_isolated_tests
+  Expected: client.delete( f"/admin/safety-rules/{created_rule.json()['id']}", headers=admin_headers, ).status_code == 200
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:541 | run_isolated_tests assertion L541
+  Functionality: run_isolated_tests
+  Expected: client.delete( f"/admin/cameras/{created_camera.json()['id']}", headers=admin_headers, ).status_code == 200
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:545 | run_isolated_tests assertion L545
+  Functionality: run_isolated_tests
+  Expected: client.delete( f"/admin/locations/{release_location_id}", headers=admin_headers, ).status_code == 200
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:555 | run_isolated_tests assertion L555
+  Functionality: run_isolated_tests
+  Expected: invalid_status.status_code == 422
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:557 | run_isolated_tests assertion L557
+  Functionality: run_isolated_tests
+  Expected: assignees.status_code == 200
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:558 | run_isolated_tests assertion L558
+  Functionality: run_isolated_tests
+  Expected: {user["role"] for user in assignees.json()} == {"admin", "officer", "worker"}
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:582 | run_isolated_tests assertion L582
+  Functionality: run_isolated_tests
+  Expected: created_incidents == [generated]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:583 | run_isolated_tests assertion L583
+  Functionality: run_isolated_tests
+  Expected: delivered == [generated.to_dict()]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_incident_persistence.py:590 | run_isolated_tests assertion L590
+  Functionality: run_isolated_tests
+  Expected: pipeline.create_incidents(frame_result, np.zeros((2, 2, 3))) == [generated]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Blocked | test_incident_persistence.py:645 | run_postgres_transaction_test assertion L645
+  Functionality: run_postgres_transaction_test
+  Expected: ppe_created and zone_created and not duplicate_created
+  Actual: Optional PostgreSQL check not executed
+Blocked | test_incident_persistence.py:646 | run_postgres_transaction_test assertion L646
+  Functionality: run_postgres_transaction_test
+  Expected: duplicate.id == ppe.id
+  Actual: Optional PostgreSQL check not executed
+Blocked | test_incident_persistence.py:647 | run_postgres_transaction_test assertion L647
+  Functionality: run_postgres_transaction_test
+  Expected: ppe.missing_items == ["helmet", "gloves"]
+  Actual: Optional PostgreSQL check not executed
+Blocked | test_incident_persistence.py:648 | run_postgres_transaction_test assertion L648
+  Functionality: run_postgres_transaction_test
+  Expected: zone.zone_id == "zone_1" and zone.missing_items == []
+  Actual: Optional PostgreSQL check not executed
+Blocked | test_incident_persistence.py:649 | run_postgres_transaction_test assertion L649
+  Functionality: run_postgres_transaction_test
+  Expected: ppe.camera_id == camera.id and zone.location_id == location.id
+  Actual: Optional PostgreSQL check not executed
+RAW SCRIPT STDOUT:
+Isolated incident persistence/API tests passed:
+  - PPE and restricted-zone round trips
+  - JSON fields, severity, camera/location relationships
+  - duplicate UUID rejection
+  - list, filter, detail, status, notes, and corrective action APIs
+  - authenticated evidence response and path-traversal rejection
+  - auth, admin, officer, and worker route regression checks
+  - privileged demo-token rejection and worker instruction scoping
+  - signed camera stream authorization, MJPEG generation, and graceful source errors
+  - persistent, idempotent worker acknowledgement and refresh state
+  - out-of-scope and non-worker acknowledgement rejection
+  - corrective-action assignee and workflow validation
+  - admin user, location, camera, rule, and assignment CRUD
+  - realtime pipeline incident-sink callback
+  - incident-sink failure isolation
+RAW STDERR / EXECUTION EVIDENCE:
+(none)
+
+==============================================================================
+test_glove_visibility.py
+Pass | test_glove_visibility.py:21 | run_tests assertion L21
+  Functionality: Webcam close-up without gloves: not a violation, gloves "not visible".
+  Expected: "gloves" not in status.missing_items
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_glove_visibility.py:22 | run_tests assertion L22
+  Functionality: Webcam close-up without gloves: not a violation, gloves "not visible".
+  Expected: status.not_visible_items == ["gloves"]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_glove_visibility.py:23 | run_tests assertion L23
+  Functionality: Webcam close-up without gloves: not a violation, gloves "not visible".
+  Expected: status.missing_items == ["helmet", "vest"]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_glove_visibility.py:24 | run_tests assertion L24
+  Functionality: Webcam close-up without gloves: not a violation, gloves "not visible".
+  Expected: status.to_dict()["ppe"]["gloves"]["visible"] is False
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_glove_visibility.py:28 | run_tests assertion L28
+  Functionality: Whole body in view and no gloves: violation as before.
+  Expected: status.missing_items == ["helmet", "vest", "gloves"] and status.not_visible_items == []
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_glove_visibility.py:33 | run_tests assertion L33
+  Functionality: Close-up, but the model sees bare hands: violation.
+  Expected: "gloves" in status.missing_items
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_glove_visibility.py:38 | run_tests assertion L38
+  Functionality: Close-up, gloves detected: worn.
+  Expected: status.gloves.present and "gloves" not in status.missing_items and status.not_visible_items == []
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_glove_visibility.py:44 | run_tests assertion L44
+  Functionality: Helmet and vest are still judged in a close-up.
+  Expected: status.compliant and status.not_visible_items == ["gloves"]
+  Actual: Assertion completed successfully (1 evaluation(s))
+RAW SCRIPT STDOUT:
+Glove visibility tests passed:
+  - hands out of view (head-and-shoulders view): gloves not judged
+  - full body, bare hands detected, or gloves detected: judged as before
+RAW STDERR / EXECUTION EVIDENCE:
+Traceback (most recent call last):
+  File "<frozen os>", line 368, in walk
+PermissionError: [WinError 5] Access is denied: 'E:\\9 semester\\project\\backend\\test_reports\\visionguard-functional-776ssd72'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<string>", line 74, in <module>
+    with tempfile.TemporaryDirectory(prefix="visionguard-functional-", dir=target.parent / "test_reports") as folder:
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\tempfile.py", line 946, in __exit__
+    self.cleanup()
+    ~~~~~~~~~~~~^^
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\tempfile.py", line 950, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\tempfile.py", line 930, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\shutil.py", line 790, in rmtree
+    return _rmtree_unsafe(path, onexc)
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\shutil.py", line 613, in _rmtree_unsafe
+    for dirpath, dirnames, filenames in results:
+                                        ^^^^^^^
+  File "<frozen os>", line 371, in walk
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\shutil.py", line 611, in onerror
+    onexc(os.scandir, err.filename, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\tempfile.py", line 902, in onexc
+    _resetperms(path)
+    ~~~~~~~~~~~^^^^^^
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\tempfile.py", line 286, in _resetperms
+    _dont_follow_symlinks(_os.chmod, path, 0o700)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\tempfile.py", line 275, in _dont_follow_symlinks
+    func(path, *args, follow_symlinks=False)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [WinError 5] Access is denied: 'E:\\9 semester\\project\\backend\\test_reports\\visionguard-functional-776ssd72'
+
+==============================================================================
+test_event_guard.py
+Pass | test_event_guard.py:36 | guard_tests assertion L36
+  Functionality: guard_tests
+  Expected: guard.filter([zone_event(1)], {1: LEFT}, 0.0)
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_event_guard.py:37 | guard_tests assertion L37
+  Functionality: guard_tests
+  Expected: not guard.filter([zone_event(1)], {1: LEFT}, 12.0)
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_event_guard.py:38 | guard_tests assertion L38
+  Functionality: guard_tests
+  Expected: not guard.filter([zone_event(2)], {2: LEFT_MOVED}, 15.0)
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_event_guard.py:39 | guard_tests assertion L39
+  Functionality: guard_tests
+  Expected: guard.filter([zone_event(3)], {2: LEFT_MOVED, 3: RIGHT}, 16.0)
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_event_guard.py:40 | guard_tests assertion L40
+  Functionality: guard_tests
+  Expected: not guard.filter([zone_event(4)], {3: RIGHT, 4: RIGHT}, 17.0)
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_event_guard.py:41 | guard_tests assertion L41
+  Functionality: guard_tests
+  Expected: guard.filter([zone_event(1, "zone-9")], {1: LEFT}, 17.5)
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_event_guard.py:46 | guard_tests assertion L46
+  Functionality: Report stays open while the person is visible, then expires 20 s after last seen.
+  Expected: not guard.filter([zone_event(2)], {2: LEFT_MOVED}, 60.0)
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_event_guard.py:47 | guard_tests assertion L47
+  Functionality: Report stays open while the person is visible, then expires 20 s after last seen.
+  Expected: guard.filter([zone_event(2)], {2: LEFT_MOVED}, 81.0)
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_event_guard.py:51 | guard_tests assertion L51
+  Functionality: A vanished person far from where a new ID appears is a different person.
+  Expected: guard.filter([zone_event(1)], {1: LEFT}, 0.0)
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_event_guard.py:52 | guard_tests assertion L52
+  Functionality: A vanished person far from where a new ID appears is a different person.
+  Expected: guard.filter([zone_event(2)], {2: RIGHT}, 3.0)
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_event_guard.py:56 | guard_tests assertion L56
+  Functionality: PPE: covered items are repeats; a newly missing item is reported.
+  Expected: guard.filter([ppe_event(1, "gloves", "helmet", "vest")], {1: LEFT}, 0.0)
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_event_guard.py:57 | guard_tests assertion L57
+  Functionality: PPE: covered items are repeats; a newly missing item is reported.
+  Expected: not guard.filter([ppe_event(5, "gloves")], {5: LEFT}, 4.0)
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_event_guard.py:59 | guard_tests assertion L59
+  Functionality: PPE: covered items are repeats; a newly missing item is reported.
+  Expected: guard.filter([ppe_event(1, "gloves")], {1: LEFT}, 0.0)
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_event_guard.py:60 | guard_tests assertion L60
+  Functionality: PPE: covered items are repeats; a newly missing item is reported.
+  Expected: guard.filter([ppe_event(1, "gloves", "helmet")], {1: LEFT}, 3.0)
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_event_guard.py:109 | pipeline_tests assertion L109
+  Functionality: A weak, flickering "person" (e.g. an object) never becomes a violation.
+  Expected: _run(_pipeline([[(1, 0.3)]] * 10, restricted=False), 10) == []
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_event_guard.py:110 | pipeline_tests assertion L110
+  Functionality: A weak, flickering "person" (e.g. an object) never becomes a violation.
+  Expected: _run(_pipeline([[(1, 0.3)]] * 10), 10) == []
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_event_guard.py:114 | pipeline_tests assertion L114
+  Functionality: A real person (0.6 once) stays verified even when the score dips.
+  Expected: _run(_pipeline(frames), 10) == [("RESTRICTED_ZONE_VIOLATION", 1)]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_event_guard.py:118 | pipeline_tests assertion L118
+  Functionality: Tracker loses the person (gap > zone expiry) and re-IDs them: one incident.
+  Expected: _run(_pipeline(frames), len(frames)) == [("RESTRICTED_ZONE_VIOLATION", 1)]
+  Actual: Assertion completed successfully (1 evaluation(s))
+Pass | test_event_guard.py:122 | pipeline_tests assertion L122
+  Functionality: Same for PPE.
+  Expected: _run(_pipeline(frames, restricted=False), len(frames)) == [("PPE_VIOLATION", 1)]
+  Actual: Assertion completed successfully (1 evaluation(s))
+RAW SCRIPT STDOUT:
+Event guard tests passed:
+  - weak/flickering false persons never create violations
+  - one incident per person even when the tracker re-assigns IDs
+  - separate people, other zones, new missing PPE and later visits still reported
+RAW STDERR / EXECUTION EVIDENCE:
+Traceback (most recent call last):
+  File "<frozen os>", line 368, in walk
+PermissionError: [WinError 5] Access is denied: 'E:\\9 semester\\project\\backend\\test_reports\\visionguard-functional-u3p_f9_6'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<string>", line 74, in <module>
+    with tempfile.TemporaryDirectory(prefix="visionguard-functional-", dir=target.parent / "test_reports") as folder:
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\tempfile.py", line 946, in __exit__
+    self.cleanup()
+    ~~~~~~~~~~~~^^
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\tempfile.py", line 950, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\tempfile.py", line 930, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\shutil.py", line 790, in rmtree
+    return _rmtree_unsafe(path, onexc)
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\shutil.py", line 613, in _rmtree_unsafe
+    for dirpath, dirnames, filenames in results:
+                                        ^^^^^^^
+  File "<frozen os>", line 371, in walk
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\shutil.py", line 611, in onerror
+    onexc(os.scandir, err.filename, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\tempfile.py", line 902, in onexc
+    _resetperms(path)
+    ~~~~~~~~~~~^^^^^^
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\tempfile.py", line 286, in _resetperms
+    _dont_follow_symlinks(_os.chmod, path, 0o700)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\tempfile.py", line 275, in _dont_follow_symlinks
+    func(path, *args, follow_symlinks=False)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [WinError 5] Access is denied: 'E:\\9 semester\\project\\backend\\test_reports\\visionguard-functional-u3p_f9_6'

@@ -2,10 +2,10 @@
 
 Run from the backend directory::
 
-    python -m ai_module.test_realtime_pipeline --source "ai_module/Tests/videos/video.mp4"
-    python -m ai_module.test_realtime_pipeline --source "ai_module/Tests/videos/video.mp4" --zones "ai_module/Tests/zones/test_zones.json" --camera-id "test_camera_1"
-    python -m ai_module.test_realtime_pipeline --source 0 --camera-db-id 3 --persist-incidents
-    python -m ai_module.test_realtime_pipeline --source "ai_module/Tests/videos" --save-video
+    python -m testing.support.test_realtime_pipeline --source "testing/support/fixtures/videos/video.mp4"
+    python -m testing.support.test_realtime_pipeline --source "testing/support/fixtures/videos/video.mp4" --zones "testing/support/fixtures/zones/test_zones.json" --camera-id "test_camera_1"
+    python -m testing.support.test_realtime_pipeline --source 0 --camera-db-id 3 --persist-incidents
+    python -m testing.support.test_realtime_pipeline --source "testing/support/fixtures/videos" --save-video
 
 Restricted zones: an explicit ``--zones`` JSON file wins; otherwise
 ``--camera-db-id`` loads that camera's enabled zones from the database (and
@@ -16,11 +16,11 @@ location's safety rules are enforced (all of helmet/vest/gloves when the
 location has no PPE rules), re-checked on the same interval; otherwise all.
 A location marked restricted in Safety Rules checks no PPE and treats the
 camera's whole view as one restricted zone: anyone seen there is a violation.
-    python -m ai_module.test_realtime_pipeline --source 0
-    python -m ai_module.test_realtime_pipeline --self-test
+    python -m testing.support.test_realtime_pipeline --source 0
+    python -m testing.support.test_realtime_pipeline --self-test
 
 Press Q to stop an OpenCV video/webcam window.  Annotated recordings are
-written only to ``ai_module/output/realtime``.
+written only to ``testing/reports/ai_output/realtime``.
 """
 
 from __future__ import annotations
@@ -38,21 +38,22 @@ from typing import TYPE_CHECKING, Dict, Iterable, List, Optional, Sequence, Tupl
 import cv2
 import numpy as np
 
-from .detector import PPEModelError
-from .incident_manager import Incident, IncidentManager, IncidentManagerError
-from .realtime_pipeline import RealtimeFrameResult, RealtimePPEPipeline
-from .tracker import TrackingError
-from .violation_engine import TemporalViolationEngine, ViolationEngineConfig
-from .zone_analyzer import RestrictedZone, load_zones
-from .zone_violation_engine import ZoneTransition, ZoneViolationConfig
+from ai_module import __file__ as AI_MODULE_FILE
+from ai_module.detector import PPEModelError
+from ai_module.incident_manager import Incident, IncidentManager, IncidentManagerError
+from ai_module.realtime_pipeline import RealtimeFrameResult, RealtimePPEPipeline
+from ai_module.tracker import TrackingError
+from ai_module.violation_engine import TemporalViolationEngine, ViolationEngineConfig
+from ai_module.zone_analyzer import RestrictedZone, load_zones
+from ai_module.zone_violation_engine import ZoneTransition, ZoneViolationConfig
 
 if TYPE_CHECKING:
     from services.ppe_rule_service import PPERuleReloader
     from services.restricted_zone_service import RestrictedZoneReloader
 
 
-OUTPUT_DIR = Path(__file__).resolve().parent / "output" / "realtime"
-INCIDENT_OUTPUT_DIR = Path(__file__).resolve().parent / "output" / "incidents"
+OUTPUT_DIR = Path(AI_MODULE_FILE).resolve().parents[1] / "testing" / "reports" / "ai_output" / "realtime"
+INCIDENT_OUTPUT_DIR = Path(AI_MODULE_FILE).resolve().parents[1] / "testing" / "reports" / "ai_output" / "incidents"
 VIDEO_EXTENSIONS = {".mp4", ".avi", ".mov", ".mkv", ".m4v", ".webm"}
 
 
@@ -116,12 +117,12 @@ def build_parser() -> argparse.ArgumentParser:
         description="Test ByteTrack with temporal PPE and restricted-zone confirmation.",
         epilog=(
             "Examples:\n"
-            '  python -m ai_module.test_realtime_pipeline --source "ai_module/Tests/videos/video.mp4"\n'
-            '  python -m ai_module.test_realtime_pipeline --source "ai_module/Tests/videos/video.mp4" --zones "ai_module/Tests/zones/test_zones.json" --camera-id "test_camera_1" --save-video --save-incidents\n'
-            '  python -m ai_module.test_realtime_pipeline --source "ai_module/Tests/videos/video.mp4" --camera-db-id 1 --persist-incidents\n'
-            '  python -m ai_module.test_realtime_pipeline --source "ai_module/Tests/videos" --save-video\n'
-            "  python -m ai_module.test_realtime_pipeline --source 0\n"
-            "  python -m ai_module.test_realtime_pipeline --self-test"
+            '  python -m testing.support.test_realtime_pipeline --source "testing/support/fixtures/videos/video.mp4"\n'
+            '  python -m testing.support.test_realtime_pipeline --source "testing/support/fixtures/videos/video.mp4" --zones "testing/support/fixtures/zones/test_zones.json" --camera-id "test_camera_1" --save-video --save-incidents\n'
+            '  python -m testing.support.test_realtime_pipeline --source "testing/support/fixtures/videos/video.mp4" --camera-db-id 1 --persist-incidents\n'
+            '  python -m testing.support.test_realtime_pipeline --source "testing/support/fixtures/videos" --save-video\n'
+            "  python -m testing.support.test_realtime_pipeline --source 0\n"
+            "  python -m testing.support.test_realtime_pipeline --self-test"
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
@@ -209,12 +210,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--save-incidents",
         action="store_true",
-        help="Save the generated list[dict] report under ai_module/output/incidents.",
+        help="Save the generated list[dict] report under testing/reports/ai_output/incidents.",
     )
     parser.add_argument(
         "--save-video",
         action="store_true",
-        help="Save annotated MP4 output under ai_module/output/realtime.",
+        help="Save annotated MP4 output under testing/reports/ai_output/realtime.",
     )
     parser.add_argument(
         "--no-display",
@@ -944,8 +945,8 @@ def main() -> int:
             raise ValueError("--zone-reload-seconds must be 0 or greater")
         if args.self_test:
             run_synthetic_temporal_tests()
-            from .test_zone_analyzer import run_synthetic_zone_tests
-            from .test_incident_manager import run_synthetic_incident_tests
+            from ai_module.test_zone_analyzer import run_synthetic_zone_tests
+            from ai_module.test_incident_manager import run_synthetic_incident_tests
 
             run_synthetic_zone_tests()
             run_synthetic_incident_tests()
@@ -1050,4 +1051,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

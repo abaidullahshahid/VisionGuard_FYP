@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { API_BASE } from "./api";
@@ -63,9 +63,36 @@ export default function ConfigureSafetyRules() {
   const [locations, setLocations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const formRef = useRef(null);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [form, setForm] = useState(emptyForm);
+
+  useEffect(() => {
+    if (editingId !== null) formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [editingId]);
+
+  const closeForm = () => {
+    setShowForm(false);
+    setEditingId(null);
+    setForm(emptyForm);
+  };
+
+  const handleEdit = (rule) => {
+    setEditingId(rule.id);
+    setForm({
+      ...emptyForm,
+      location_id: String(rule.location_id),
+      ppe_type: rule.ppe_type,
+      no_ppe: rule.ppe_type === NO_PPE,
+      severity_level: rule.severity_level,
+    });
+    setShowForm(true);
+    setError("");
+    setSuccess("");
+  };
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -97,21 +124,29 @@ export default function ConfigureSafetyRules() {
     event.preventDefault();
     setError("");
     setSuccess("");
+    if (saving) return;
     if (!form.location_id) {
       setError("Select a location for this rule.");
       return;
     }
 
-    if (!form.is_restricted_area && !form.no_ppe && form.ppe_items.length === 0) {
+    if (editingId === null && !form.is_restricted_area && !form.no_ppe && form.ppe_items.length === 0) {
       setError("Tick at least one PPE item, or choose None.");
       return;
     }
 
     const location_id = Number(form.location_id);
     const headers = { Authorization: `Bearer ${token}` };
+    setSaving(true);
     try {
       let message = "Safety rule added successfully.";
-      if (form.is_restricted_area || form.no_ppe) {
+      if (editingId !== null) {
+        await axios.patch(`${API_BASE}/admin/safety-rules/${editingId}`, {
+          ppe_type: form.ppe_type,
+          severity_level: formHasSeverity(form) ? form.severity_level : "Low",
+        }, { headers });
+        message = "Safety rule updated successfully.";
+      } else if (form.is_restricted_area || form.no_ppe) {
         await axios.post(`${API_BASE}/admin/safety-rules`, {
           location_id,
           is_restricted_area: form.is_restricted_area,
@@ -128,11 +163,10 @@ export default function ConfigureSafetyRules() {
         message = response.data?.detail || message;
       }
       setSuccess(message);
-      setShowForm(false);
-      setForm(emptyForm);
+      closeForm();
       await fetchData();
     } catch (requestError) {
-      if (!requestError?.response && await ruleWasSaved(location_id, headers)) {
+      if (editingId === null && !requestError?.response && await ruleWasSaved(location_id, headers)) {
         // The save went through but its reply was lost on the way back.
         setSuccess("Safety rule added successfully.");
         setShowForm(false);
@@ -140,7 +174,9 @@ export default function ConfigureSafetyRules() {
         await fetchData();
         return;
       }
-      setError(requestErrorText(requestError, "Failed to add safety rule."));
+      setError(requestErrorText(requestError, "Failed to save safety rule."));
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -164,6 +200,7 @@ export default function ConfigureSafetyRules() {
         headers: { Authorization: `Bearer ${token}` },
       });
       setSuccess("Safety rule deleted successfully.");
+      if (editingId === id) closeForm();
       await fetchData();
     } catch (requestError) {
       setError(requestErrorText(requestError, "Failed to delete safety rule."));
@@ -189,8 +226,9 @@ export default function ConfigureSafetyRules() {
           <button
             type="button"
             className="btn btn-primary"
+            disabled={saving}
             onClick={() => {
-              setShowForm((visible) => !visible);
+              if (showForm) closeForm(); else setShowForm(true);
               setError("");
               setSuccess("");
             }}
@@ -204,8 +242,8 @@ export default function ConfigureSafetyRules() {
         {success && <div className="alert alert-success" role="status">{success}</div>}
 
         {showForm && (
-          <section className="content-section menu-host">
-            <h2 className="section-title">Add New Safety Rule</h2>
+          <section ref={formRef} className="content-section menu-host">
+            <h2 className="section-title">{editingId !== null ? "Edit PPE Safety Rule" : "Add New Safety Rule"}</h2>
             <form onSubmit={handleAdd}>
               <div className="form-grid">
                 <div className="form-group">
@@ -213,6 +251,7 @@ export default function ConfigureSafetyRules() {
                   <SelectMenu
                     id="rule-location"
                     value={form.location_id}
+                    disabled={editingId !== null}
                     placeholder="Select a location"
                     options={locations.map((location) => ({ value: String(location.id), label: location.name }))}
                     onChange={(locationId) => setForm({ ...form, location_id: locationId })}
@@ -231,7 +270,17 @@ export default function ConfigureSafetyRules() {
                 )}
               </div>
 
-              {!form.is_restricted_area && (
+              {editingId !== null ? (
+                <div className="form-group">
+                  <label className="form-label" htmlFor="edit-rule-ppe">PPE Required</label>
+                  <SelectMenu
+                    id="edit-rule-ppe"
+                    value={form.ppe_type}
+                    options={PPE_OPTIONS}
+                    onChange={(ppeType) => setForm({ ...form, ppe_type: ppeType, no_ppe: ppeType === NO_PPE })}
+                  />
+                </div>
+              ) : !form.is_restricted_area && (
                 <fieldset className="ppe-choice-group">
                   <legend className="form-label">PPE Required</legend>
                   <div className="ppe-choice-grid">
@@ -275,7 +324,7 @@ export default function ConfigureSafetyRules() {
                 </fieldset>
               )}
 
-              <label className="check-field" htmlFor="restricted-area">
+              {editingId === null && <label className="check-field" htmlFor="restricted-area">
                 <input
                   id="restricted-area"
                   type="checkbox"
@@ -286,11 +335,11 @@ export default function ConfigureSafetyRules() {
                   <strong>Restricted area</strong>
                   <small>No one may enter. Anyone seen by this location's cameras is a violation, with or without PPE.</small>
                 </span>
-              </label>
+              </label>}
 
               <div className="form-actions">
-                <button type="submit" className="btn btn-primary" disabled={locations.length === 0}>
-                  <Icon name="plus" size={16} /> Add Rule
+                <button type="submit" className="btn btn-primary" disabled={saving || locations.length === 0}>
+                  <Icon name={editingId !== null ? "check" : "plus"} size={16} /> {saving ? "Saving..." : editingId !== null ? "Save Changes" : "Add Rule"}
                 </button>
                 {locations.length === 0 && (
                   <span className="form-hint">Create a location before adding a rule.</span>
@@ -359,7 +408,8 @@ export default function ConfigureSafetyRules() {
                       )}
                     </td>
                     <td>
-                      <button type="button" className="btn btn-danger btn-sm" onClick={() => handleDelete(rule.id)}>
+                      {!rule.is_restricted_area && <button type="button" className="btn btn-ghost btn-sm" disabled={saving} onClick={() => handleEdit(rule)}>Edit</button>}{" "}
+                      <button type="button" className="btn btn-danger btn-sm" disabled={saving} onClick={() => handleDelete(rule.id)}>
                         <Icon name="trash" size={14} /> Delete
                       </button>
                     </td>

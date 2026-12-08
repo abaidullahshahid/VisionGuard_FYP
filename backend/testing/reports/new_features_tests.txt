@@ -1,0 +1,491 @@
+VISIONGUARD - FOCUSED NEW FEATURE FUNCTIONAL TESTS
+Executed (Asia/Karachi): 2026-12-08T14:14:57.700688+05:00
+Python: C:\Users\DELL\AppData\Local\Programs\Python\Python313\python.exe
+Scope: location/PPE editing, incident reports, compliance analytics. Only three new scripts executed.
+Isolation: DATABASE_URL=sqlite:// before application imports; memory-only engine guard;
+get_db overrides; fresh SQLite database per case; main imports/scheduler startup blocked;
+captured email transport; SMTP/external network blocked (Windows asyncio socketpair only exception);
+temporary evidence storage with inherited workspace ACLs, file mutations restricted to temporary roots;
+Python bytecode disabled. No real camera/model or non-functional checks.
+Application source and existing tests unchanged; pytest not installed or used.
+Case counts represent named functional cases, not individual assertion statements.
+
+==============================================================================
+SCRIPT: test_new_feature_editing.py
+Command: python -B test_new_feature_editing.py
+Exit code: 0
+
+LOC-01 | Pass | Location update persists through a fresh session and list API
+Inputs: {"name": " Alpha Updated ", "zone": " A2 ", "department": " Operations "}
+Expected: {"http": 200, "same_id": true, "stored": ["Alpha Updated", "A2", "Operations"], "listed": ["Alpha Updated", "A2", "Operations"]}
+Actual: {"http": 200, "same_id": true, "stored": ["Alpha Updated", "A2", "Operations"], "listed": ["Alpha Updated", "A2", "Operations"]}
+
+LOC-02 | Pass | Editing preserves camera, worker assignment, incident and rule relationships
+Inputs: {"name": " Alpha Updated ", "zone": " A2 ", "department": " Operations "}
+Expected: {"http": 200, "camera_location_preserved": true, "worker_assignment_preserved": true, "incident_preserved": true, "rule_location_preserved": true, "counts": [1, 1, 1, 1]}
+Actual: {"http": 200, "camera_location_preserved": true, "worker_assignment_preserved": true, "incident_preserved": true, "rule_location_preserved": true, "counts": [1, 1, 1, 1]}
+
+LOC-03 | Pass | Rename updates linked instruction wording without replacing acknowledgements
+Inputs: {"name": " Alpha Updated ", "zone": " A2 ", "department": " Operations "}
+Expected: {"title": "Helmet Required at Alpha Updated", "content_has_name": true, "same_rule": true, "instructions": 1, "acknowledgements": 1}
+Actual: {"title": "Helmet Required at Alpha Updated", "content_has_name": true, "same_rule": true, "instructions": 1, "acknowledgements": 1}
+
+PPE-01 | Pass | PPE and severity update persists without replacing rule or incident
+Inputs: {"ppe_type": "Safety Vest", "severity_level": "Critical"}
+Expected: {"http": 200, "same_id": true, "stored": ["Safety Vest", "Critical"], "same_location": true, "rules": 1, "incidents": 1}
+Actual: {"http": 200, "same_id": true, "stored": ["Safety Vest", "Critical"], "same_location": true, "rules": 1, "incidents": 1}
+
+PPE-02 | Pass | Existing reloader picks up an edited rule after its polling interval
+Inputs: {"patch": {"ppe_type": "Safety Vest", "severity_level": "Critical"}, "clock_seconds": [0, 4, 6, 12]}
+Expected: {"http": 200, "before": ["helmet"], "before_interval": null, "after_interval": ["vest"], "unchanged": null}
+Actual: {"http": 200, "before": ["helmet"], "before_interval": null, "after_interval": ["vest"], "unchanged": null}
+
+PPE-03 | Pass | Edited rule updates existing worker instruction and requires fresh acknowledgement
+Inputs: {"ppe_type": "Safety Vest", "severity_level": "Critical"}
+Expected: {"title": "Safety Vest Required at Alpha", "instructions": 1, "same_rule": true, "old_acknowledgements": 0, "equipment": ["Safety Vest"], "acknowledged": false}
+Actual: {"title": "Safety Vest Required at Alpha", "instructions": 1, "same_rule": true, "old_acknowledgements": 0, "equipment": ["Safety Vest"], "acknowledged": false}
+
+Script totals: {"Pass": 6, "Fail": 0, "Blocked": 0}
+RAW STDERR:
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:147: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  return self._jws.encode(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:368: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  decoded = self.decode_complete(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:368: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  decoded = self.decode_complete(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:147: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  return self._jws.encode(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:368: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  decoded = self.decode_complete(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:147: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  return self._jws.encode(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:368: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  decoded = self.decode_complete(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:147: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  return self._jws.encode(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:368: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  decoded = self.decode_complete(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:147: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  return self._jws.encode(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:368: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  decoded = self.decode_complete(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:147: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  return self._jws.encode(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:368: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  decoded = self.decode_complete(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:368: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  decoded = self.decode_complete(
+
+
+==============================================================================
+SCRIPT: test_new_feature_incident_reports.py
+Command: python -B test_new_feature_incident_reports.py
+Exit code: 0
+
+INC-SORT-01 | Pass | Sort incidents by date asc
+Inputs: {"records": [["Bravo", "2026-10-01T12:00:00+00:00", "PPE_VIOLATION", "High", ["helmet"]], ["Alpha", "2026-10-02T12:00:00+00:00", "RESTRICTED_ZONE_VIOLATION", "Low", []], ["Charlie", "2026-10-02T13:00:00+00:00", "PPE_VIOLATION", "Critical", ["vest", "gloves"]], ["Alpha", "2026-10-03T12:00:00+00:00", "PPE_VIOLATION", "Medium", ["gloves"]], ["Bravo", "2026-10-03T14:00:00+00:00", "RESTRICTED_ZONE_VIOLATION", "Critical", []], ["Alpha", "2026-10-02T15:00:00+00:00", "PPE_VIOLATION", "Low", ["helmet"]]], "query": {"sort_by": "date", "sort_order": "asc"}}
+Expected: {"http": 200, "ids": [1, 2, 3, 6, 4, 5]}
+Actual: {"http": 200, "ids": [1, 2, 3, 6, 4, 5]}
+
+INC-SORT-02 | Pass | Sort incidents by date desc
+Inputs: {"records": [["Bravo", "2026-10-01T12:00:00+00:00", "PPE_VIOLATION", "High", ["helmet"]], ["Alpha", "2026-10-02T12:00:00+00:00", "RESTRICTED_ZONE_VIOLATION", "Low", []], ["Charlie", "2026-10-02T13:00:00+00:00", "PPE_VIOLATION", "Critical", ["vest", "gloves"]], ["Alpha", "2026-10-03T12:00:00+00:00", "PPE_VIOLATION", "Medium", ["gloves"]], ["Bravo", "2026-10-03T14:00:00+00:00", "RESTRICTED_ZONE_VIOLATION", "Critical", []], ["Alpha", "2026-10-02T15:00:00+00:00", "PPE_VIOLATION", "Low", ["helmet"]]], "query": {"sort_by": "date", "sort_order": "desc"}}
+Expected: {"http": 200, "ids": [5, 4, 6, 3, 2, 1]}
+Actual: {"http": 200, "ids": [5, 4, 6, 3, 2, 1]}
+
+INC-SORT-03 | Pass | Sort incidents by location asc
+Inputs: {"records": [["Bravo", "2026-10-01T12:00:00+00:00", "PPE_VIOLATION", "High", ["helmet"]], ["Alpha", "2026-10-02T12:00:00+00:00", "RESTRICTED_ZONE_VIOLATION", "Low", []], ["Charlie", "2026-10-02T13:00:00+00:00", "PPE_VIOLATION", "Critical", ["vest", "gloves"]], ["Alpha", "2026-10-03T12:00:00+00:00", "PPE_VIOLATION", "Medium", ["gloves"]], ["Bravo", "2026-10-03T14:00:00+00:00", "RESTRICTED_ZONE_VIOLATION", "Critical", []], ["Alpha", "2026-10-02T15:00:00+00:00", "PPE_VIOLATION", "Low", ["helmet"]]], "query": {"sort_by": "location", "sort_order": "asc"}}
+Expected: {"http": 200, "ids": [2, 4, 6, 1, 5, 3]}
+Actual: {"http": 200, "ids": [2, 4, 6, 1, 5, 3]}
+
+INC-SORT-04 | Pass | Sort incidents by location desc
+Inputs: {"records": [["Bravo", "2026-10-01T12:00:00+00:00", "PPE_VIOLATION", "High", ["helmet"]], ["Alpha", "2026-10-02T12:00:00+00:00", "RESTRICTED_ZONE_VIOLATION", "Low", []], ["Charlie", "2026-10-02T13:00:00+00:00", "PPE_VIOLATION", "Critical", ["vest", "gloves"]], ["Alpha", "2026-10-03T12:00:00+00:00", "PPE_VIOLATION", "Medium", ["gloves"]], ["Bravo", "2026-10-03T14:00:00+00:00", "RESTRICTED_ZONE_VIOLATION", "Critical", []], ["Alpha", "2026-10-02T15:00:00+00:00", "PPE_VIOLATION", "Low", ["helmet"]]], "query": {"sort_by": "location", "sort_order": "desc"}}
+Expected: {"http": 200, "ids": [3, 5, 1, 6, 4, 2]}
+Actual: {"http": 200, "ids": [3, 5, 1, 6, 4, 2]}
+
+INC-SORT-05 | Pass | Sort incidents by violation_type asc
+Inputs: {"records": [["Bravo", "2026-10-01T12:00:00+00:00", "PPE_VIOLATION", "High", ["helmet"]], ["Alpha", "2026-10-02T12:00:00+00:00", "RESTRICTED_ZONE_VIOLATION", "Low", []], ["Charlie", "2026-10-02T13:00:00+00:00", "PPE_VIOLATION", "Critical", ["vest", "gloves"]], ["Alpha", "2026-10-03T12:00:00+00:00", "PPE_VIOLATION", "Medium", ["gloves"]], ["Bravo", "2026-10-03T14:00:00+00:00", "RESTRICTED_ZONE_VIOLATION", "Critical", []], ["Alpha", "2026-10-02T15:00:00+00:00", "PPE_VIOLATION", "Low", ["helmet"]]], "query": {"sort_by": "violation_type", "sort_order": "asc"}}
+Expected: {"http": 200, "ids": [1, 3, 4, 6, 2, 5]}
+Actual: {"http": 200, "ids": [1, 3, 4, 6, 2, 5]}
+
+INC-SORT-06 | Pass | Sort incidents by violation_type desc
+Inputs: {"records": [["Bravo", "2026-10-01T12:00:00+00:00", "PPE_VIOLATION", "High", ["helmet"]], ["Alpha", "2026-10-02T12:00:00+00:00", "RESTRICTED_ZONE_VIOLATION", "Low", []], ["Charlie", "2026-10-02T13:00:00+00:00", "PPE_VIOLATION", "Critical", ["vest", "gloves"]], ["Alpha", "2026-10-03T12:00:00+00:00", "PPE_VIOLATION", "Medium", ["gloves"]], ["Bravo", "2026-10-03T14:00:00+00:00", "RESTRICTED_ZONE_VIOLATION", "Critical", []], ["Alpha", "2026-10-02T15:00:00+00:00", "PPE_VIOLATION", "Low", ["helmet"]]], "query": {"sort_by": "violation_type", "sort_order": "desc"}}
+Expected: {"http": 200, "ids": [5, 2, 6, 4, 3, 1]}
+Actual: {"http": 200, "ids": [5, 2, 6, 4, 3, 1]}
+
+INC-SORT-07 | Pass | Sort incidents by severity asc
+Inputs: {"records": [["Bravo", "2026-10-01T12:00:00+00:00", "PPE_VIOLATION", "High", ["helmet"]], ["Alpha", "2026-10-02T12:00:00+00:00", "RESTRICTED_ZONE_VIOLATION", "Low", []], ["Charlie", "2026-10-02T13:00:00+00:00", "PPE_VIOLATION", "Critical", ["vest", "gloves"]], ["Alpha", "2026-10-03T12:00:00+00:00", "PPE_VIOLATION", "Medium", ["gloves"]], ["Bravo", "2026-10-03T14:00:00+00:00", "RESTRICTED_ZONE_VIOLATION", "Critical", []], ["Alpha", "2026-10-02T15:00:00+00:00", "PPE_VIOLATION", "Low", ["helmet"]]], "query": {"sort_by": "severity", "sort_order": "asc"}}
+Expected: {"http": 200, "ids": [2, 6, 4, 1, 3, 5]}
+Actual: {"http": 200, "ids": [2, 6, 4, 1, 3, 5]}
+
+INC-SORT-08 | Pass | Sort incidents by severity desc
+Inputs: {"records": [["Bravo", "2026-10-01T12:00:00+00:00", "PPE_VIOLATION", "High", ["helmet"]], ["Alpha", "2026-10-02T12:00:00+00:00", "RESTRICTED_ZONE_VIOLATION", "Low", []], ["Charlie", "2026-10-02T13:00:00+00:00", "PPE_VIOLATION", "Critical", ["vest", "gloves"]], ["Alpha", "2026-10-03T12:00:00+00:00", "PPE_VIOLATION", "Medium", ["gloves"]], ["Bravo", "2026-10-03T14:00:00+00:00", "RESTRICTED_ZONE_VIOLATION", "Critical", []], ["Alpha", "2026-10-02T15:00:00+00:00", "PPE_VIOLATION", "Low", ["helmet"]]], "query": {"sort_by": "severity", "sort_order": "desc"}}
+Expected: {"http": 200, "ids": [5, 3, 1, 4, 6, 2]}
+Actual: {"http": 200, "ids": [5, 3, 1, 4, 6, 2]}
+
+INC-FILTER-01 | Pass | Filter incident listing by date range
+Inputs: {"date_from": "2026-10-02T00:00:00Z", "date_to": "2026-10-02T23:59:59.999999Z"}
+Expected: {"http": 200, "ids": [6, 3, 2]}
+Actual: {"http": 200, "ids": [6, 3, 2]}
+
+INC-FILTER-02 | Pass | Filter incident listing by department
+Inputs: {"department": "production"}
+Expected: {"http": 200, "ids": [4, 6, 3, 2]}
+Actual: {"http": 200, "ids": [4, 6, 3, 2]}
+
+INC-FILTER-03 | Pass | Filter incident listing by location
+Inputs: {"location_id": 1}
+Expected: {"http": 200, "ids": [4, 6, 2]}
+Actual: {"http": 200, "ids": [4, 6, 2]}
+
+INC-FILTER-04 | Pass | Filter incident listing by violation type
+Inputs: {"incident_type": "PPE_VIOLATION"}
+Expected: {"http": 200, "ids": [4, 6, 3, 1]}
+Actual: {"http": 200, "ids": [4, 6, 3, 1]}
+
+INC-FILTER-05 | Pass | Filter incident listing by combined filters
+Inputs: {"date_from": "2026-10-02T00:00:00Z", "date_to": "2026-10-02T23:59:59.999999Z", "department": "Production", "location_id": 1, "incident_type": "PPE_VIOLATION"}
+Expected: {"http": 200, "ids": [6]}
+Actual: {"http": 200, "ids": [6]}
+
+INC-CSV-SORT-01 | Pass | CSV respects department/date filters and date asc
+Inputs: {"sort_by": "date", "sort_order": "asc", "department": "Production", "date_from": "2026-10-02T00:00:00Z", "date_to": "2026-10-03T23:59:59.999999Z"}
+Expected: {"http": 200, "ids": [2, 3, 6, 4], "rows_match_source": true}
+Actual: {"http": 200, "ids": [2, 3, 6, 4], "rows_match_source": true}
+
+INC-CSV-SORT-02 | Pass | CSV respects department/date filters and date desc
+Inputs: {"sort_by": "date", "sort_order": "desc", "department": "Production", "date_from": "2026-10-02T00:00:00Z", "date_to": "2026-10-03T23:59:59.999999Z"}
+Expected: {"http": 200, "ids": [4, 6, 3, 2], "rows_match_source": true}
+Actual: {"http": 200, "ids": [4, 6, 3, 2], "rows_match_source": true}
+
+INC-CSV-SORT-03 | Pass | CSV respects department/date filters and location asc
+Inputs: {"sort_by": "location", "sort_order": "asc", "department": "Production", "date_from": "2026-10-02T00:00:00Z", "date_to": "2026-10-03T23:59:59.999999Z"}
+Expected: {"http": 200, "ids": [2, 4, 6, 3], "rows_match_source": true}
+Actual: {"http": 200, "ids": [2, 4, 6, 3], "rows_match_source": true}
+
+INC-CSV-SORT-04 | Pass | CSV respects department/date filters and location desc
+Inputs: {"sort_by": "location", "sort_order": "desc", "department": "Production", "date_from": "2026-10-02T00:00:00Z", "date_to": "2026-10-03T23:59:59.999999Z"}
+Expected: {"http": 200, "ids": [3, 6, 4, 2], "rows_match_source": true}
+Actual: {"http": 200, "ids": [3, 6, 4, 2], "rows_match_source": true}
+
+INC-CSV-SORT-05 | Pass | CSV respects department/date filters and violation_type asc
+Inputs: {"sort_by": "violation_type", "sort_order": "asc", "department": "Production", "date_from": "2026-10-02T00:00:00Z", "date_to": "2026-10-03T23:59:59.999999Z"}
+Expected: {"http": 200, "ids": [3, 4, 6, 2], "rows_match_source": true}
+Actual: {"http": 200, "ids": [3, 4, 6, 2], "rows_match_source": true}
+
+INC-CSV-SORT-06 | Pass | CSV respects department/date filters and violation_type desc
+Inputs: {"sort_by": "violation_type", "sort_order": "desc", "department": "Production", "date_from": "2026-10-02T00:00:00Z", "date_to": "2026-10-03T23:59:59.999999Z"}
+Expected: {"http": 200, "ids": [2, 6, 4, 3], "rows_match_source": true}
+Actual: {"http": 200, "ids": [2, 6, 4, 3], "rows_match_source": true}
+
+INC-CSV-SORT-07 | Pass | CSV respects department/date filters and severity asc
+Inputs: {"sort_by": "severity", "sort_order": "asc", "department": "Production", "date_from": "2026-10-02T00:00:00Z", "date_to": "2026-10-03T23:59:59.999999Z"}
+Expected: {"http": 200, "ids": [2, 6, 4, 3], "rows_match_source": true}
+Actual: {"http": 200, "ids": [2, 6, 4, 3], "rows_match_source": true}
+
+INC-CSV-SORT-08 | Pass | CSV respects department/date filters and severity desc
+Inputs: {"sort_by": "severity", "sort_order": "desc", "department": "Production", "date_from": "2026-10-02T00:00:00Z", "date_to": "2026-10-03T23:59:59.999999Z"}
+Expected: {"http": 200, "ids": [3, 4, 6, 2], "rows_match_source": true}
+Actual: {"http": 200, "ids": [3, 4, 6, 2], "rows_match_source": true}
+
+INC-CSV-FILTER-01 | Pass | CSV applies date range
+Inputs: {"date_from": "2026-10-02T00:00:00Z", "date_to": "2026-10-02T23:59:59.999999Z"}
+Expected: {"http": 200, "ids": [6, 3, 2], "rows_match_source": true}
+Actual: {"http": 200, "ids": [6, 3, 2], "rows_match_source": true}
+
+INC-CSV-FILTER-02 | Pass | CSV applies department
+Inputs: {"department": "production"}
+Expected: {"http": 200, "ids": [4, 6, 3, 2], "rows_match_source": true}
+Actual: {"http": 200, "ids": [4, 6, 3, 2], "rows_match_source": true}
+
+INC-CSV-FILTER-03 | Pass | CSV applies location
+Inputs: {"location_id": 1}
+Expected: {"http": 200, "ids": [4, 6, 2], "rows_match_source": true}
+Actual: {"http": 200, "ids": [4, 6, 2], "rows_match_source": true}
+
+INC-CSV-FILTER-04 | Pass | CSV applies violation type
+Inputs: {"incident_type": "PPE_VIOLATION"}
+Expected: {"http": 200, "ids": [4, 6, 3, 1], "rows_match_source": true}
+Actual: {"http": 200, "ids": [4, 6, 3, 1], "rows_match_source": true}
+
+INC-CSV-FILTER-05 | Pass | CSV applies combined filters
+Inputs: {"date_from": "2026-10-02T00:00:00Z", "date_to": "2026-10-02T23:59:59.999999Z", "department": "Production", "location_id": 1, "incident_type": "PPE_VIOLATION"}
+Expected: {"http": 200, "ids": [6], "rows_match_source": true}
+Actual: {"http": 200, "ids": [6], "rows_match_source": true}
+
+INC-EXPORT-AUTH-01 | Pass | Deny CSV export to worker credentials
+Inputs: {"role": "worker"}
+Expected: {"http": 403, "csv_returned": false}
+Actual: {"http": 403, "csv_returned": false}
+
+INC-EXPORT-AUTH-02 | Pass | Deny CSV export to unknown credentials
+Inputs: {"role": "unknown"}
+Expected: {"http": 403, "csv_returned": false}
+Actual: {"http": 403, "csv_returned": false}
+
+INC-EXPORT-AUTH-03 | Pass | Deny CSV export to invalid credentials
+Inputs: {"role": "invalid"}
+Expected: {"http": 401, "csv_returned": false}
+Actual: {"http": 401, "csv_returned": false}
+
+INC-EXPORT-AUTH-04 | Pass | Admin retains incident CSV export access
+Inputs: {"role": "admin", "query": {"location_id": 1}}
+Expected: {"http": 200, "ids": [4, 6, 2], "rows_match_source": true}
+Actual: {"http": 200, "ids": [4, 6, 2], "rows_match_source": true}
+
+Script totals: {"Pass": 30, "Fail": 0, "Blocked": 0}
+RAW STDERR:
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:147: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  return self._jws.encode(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:368: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  decoded = self.decode_complete(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:147: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  return self._jws.encode(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:368: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  decoded = self.decode_complete(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:147: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  return self._jws.encode(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:368: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  decoded = self.decode_complete(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:147: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  return self._jws.encode(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:368: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  decoded = self.decode_complete(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:147: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  return self._jws.encode(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:368: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  decoded = self.decode_complete(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:147: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  return self._jws.encode(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:368: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  decoded = self.decode_complete(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:147: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  return self._jws.encode(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:368: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  decoded = self.decode_complete(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:147: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  return self._jws.encode(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:368: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  decoded = self.decode_complete(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:147: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  return self._jws.encode(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:368: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  decoded = self.decode_complete(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:147: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  return self._jws.encode(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:368: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  decoded = self.decode_complete(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:147: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  return self._jws.encode(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:368: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  decoded = self.decode_complete(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:147: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  return self._jws.encode(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:368: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  decoded = self.decode_complete(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:147: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  return self._jws.encode(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:368: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  decoded = self.decode_complete(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:147: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  return self._jws.encode(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:368: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  decoded = self.decode_complete(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:147: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  return self._jws.encode(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:368: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  decoded = self.decode_complete(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:147: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  return self._jws.encode(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:368: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  decoded = self.decode_complete(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:147: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  return self._jws.encode(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:368: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  decoded = self.decode_complete(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:147: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  return self._jws.encode(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:368: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  decoded = self.decode_complete(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:147: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  return self._jws.encode(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:368: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  decoded = self.decode_complete(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:147: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  return self._jws.encode(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:368: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  decoded = self.decode_complete(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:147: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  return self._jws.encode(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:368: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  decoded = self.decode_complete(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:147: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  return self._jws.encode(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:368: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  decoded = self.decode_complete(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:147: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  return self._jws.encode(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:368: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  decoded = self.decode_complete(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:147: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  return self._jws.encode(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:368: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  decoded = self.decode_complete(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:147: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  return self._jws.encode(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:368: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  decoded = self.decode_complete(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:147: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  return self._jws.encode(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:368: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  decoded = self.decode_complete(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:147: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  return self._jws.encode(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:368: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  decoded = self.decode_complete(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:147: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  return self._jws.encode(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:147: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  return self._jws.encode(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:368: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  decoded = self.decode_complete(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:147: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  return self._jws.encode(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:147: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  return self._jws.encode(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:368: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  decoded = self.decode_complete(
+
+
+==============================================================================
+SCRIPT: test_new_feature_analytics.py
+Command: python -B test_new_feature_analytics.py
+Exit code: 0
+
+ANA-01 | Pass | Daily helmet, safety-vest and glove trends count multi-item incidents correctly
+Inputs: {"fixture": "8 incidents across three locations; one PPE incident has no item category"}
+Expected: {"2026-10-01": {"helmet": 2, "vest": 1, "gloves": 2, "ppe_incidents": 3}, "2026-10-02": {"helmet": 1, "vest": 1, "gloves": 1, "ppe_incidents": 2}, "2026-10-03": {"helmet": 0, "vest": 0, "gloves": 0, "ppe_incidents": 0}}
+Actual: {"2026-10-01": {"helmet": 2, "vest": 1, "gloves": 2, "ppe_incidents": 3}, "2026-10-02": {"helmet": 1, "vest": 1, "gloves": 1, "ppe_incidents": 2}, "2026-10-03": {"helmet": 0, "vest": 0, "gloves": 0, "ppe_incidents": 0}}
+
+ANA-02 | Pass | Daily restricted-area trends count stored entry incidents
+Inputs: {"fixture": "one restricted incident on each of Oct 1 and Oct 2"}
+Expected: {"2026-10-01": {"restricted": 1}, "2026-10-02": {"restricted": 1}, "2026-10-03": {"restricted": 0}}
+Actual: {"2026-10-01": {"restricted": 1}, "2026-10-02": {"restricted": 1}, "2026-10-03": {"restricted": 0}}
+
+ANA-03 | Pass | Incident-based status trends include the recorded officer override
+Inputs: {"fixture": "5 compliance records, one officer override"}
+Expected: {"2026-10-01": {"compliance_records": 2, "compliant": 0, "pending": 1, "non_compliant": 1, "officer_overrides": 0}, "2026-10-02": {"compliance_records": 2, "compliant": 1, "pending": 1, "non_compliant": 0, "officer_overrides": 1}, "2026-10-03": {"compliance_records": 1, "compliant": 1, "pending": 0, "non_compliant": 0, "officer_overrides": 0}}
+Actual: {"2026-10-01": {"compliance_records": 2, "compliant": 0, "pending": 1, "non_compliant": 1, "officer_overrides": 0}, "2026-10-02": {"compliance_records": 2, "compliant": 1, "pending": 1, "non_compliant": 0, "officer_overrides": 1}, "2026-10-03": {"compliance_records": 1, "compliant": 1, "pending": 0, "non_compliant": 0, "officer_overrides": 0}}
+
+ANA-04 | Pass | Incident frequency includes uncategorized PPE and other incident types
+Inputs: {"fixture": "4 incidents Oct 1; 4 Oct 2; none Oct 3"}
+Expected: {"2026-10-01": {"incidents": 4, "uncategorized_ppe": 0, "other_incidents": 0}, "2026-10-02": {"incidents": 4, "uncategorized_ppe": 1, "other_incidents": 1}, "2026-10-03": {"incidents": 0, "uncategorized_ppe": 0, "other_incidents": 0}}
+Actual: {"2026-10-01": {"incidents": 4, "uncategorized_ppe": 0, "other_incidents": 0}, "2026-10-02": {"incidents": 4, "uncategorized_ppe": 1, "other_incidents": 1}, "2026-10-03": {"incidents": 0, "uncategorized_ppe": 0, "other_incidents": 0}}
+
+ANA-05 | Pass | Analytics preserve record gaps without inventing PPE usage or empty days
+Inputs: {"date_from": "2026-10-01", "date_to": "2026-10-04"}
+Expected: {"rows": 6, "incident_without_compliance": [1, 0], "record_without_incidents": [0, 1], "fabricated_oct4_rows": 0, "ppe_usage_fields": []}
+Actual: {"rows": 6, "incident_without_compliance": [1, 0], "record_without_incidents": [0, 1], "fabricated_oct4_rows": 0, "ppe_usage_fields": []}
+
+ANA-FILTER-01 | Pass | Analytics date filters select exact dated location counts
+Inputs: {"date_from": "2026-10-02", "date_to": "2026-10-02"}
+Expected: [{"date": "2026-10-02", "location_id": 1, "location": "Alpha", "department": "Production", "incidents": 2, "ppe_incidents": 2, "helmet": 1, "vest": 1, "gloves": 1, "uncategorized_ppe": 1, "restricted": 0, "other_incidents": 0, "compliance_records": 1, "compliant": 1, "pending": 0, "non_compliant": 0, "other_status": 0, "officer_overrides": 1}, {"date": "2026-10-02", "location_id": 2, "location": "Bravo", "department": "Logistics", "incidents": 1, "ppe_incidents": 0, "helmet": 0, "vest": 0, "gloves": 0, "uncategorized_ppe": 0, "restricted": 1, "other_incidents": 0, "compliance_records": 1, "compliant": 0, "pending": 1, "non_compliant": 0, "other_status": 0, "officer_overrides": 0}, {"date": "2026-10-02", "location_id": 3, "location": "Charlie", "department": "Production", "incidents": 1, "ppe_incidents": 0, "helmet": 0, "vest": 0, "gloves": 0, "uncategorized_ppe": 0, "restricted": 0, "other_incidents": 1, "compliance_records": 0, "compliant": 0, "pending": 0, "non_compliant": 0, "other_status": 0, "officer_overrides": 0}]
+Actual: [{"date": "2026-10-02", "location_id": 1, "location": "Alpha", "department": "Production", "incidents": 2, "ppe_incidents": 2, "helmet": 1, "vest": 1, "gloves": 1, "uncategorized_ppe": 1, "restricted": 0, "other_incidents": 0, "compliance_records": 1, "compliant": 1, "pending": 0, "non_compliant": 0, "other_status": 0, "officer_overrides": 1}, {"date": "2026-10-02", "location_id": 2, "location": "Bravo", "department": "Logistics", "incidents": 1, "ppe_incidents": 0, "helmet": 0, "vest": 0, "gloves": 0, "uncategorized_ppe": 0, "restricted": 1, "other_incidents": 0, "compliance_records": 1, "compliant": 0, "pending": 1, "non_compliant": 0, "other_status": 0, "officer_overrides": 0}, {"date": "2026-10-02", "location_id": 3, "location": "Charlie", "department": "Production", "incidents": 1, "ppe_incidents": 0, "helmet": 0, "vest": 0, "gloves": 0, "uncategorized_ppe": 0, "restricted": 0, "other_incidents": 1, "compliance_records": 0, "compliant": 0, "pending": 0, "non_compliant": 0, "other_status": 0, "officer_overrides": 0}]
+
+ANA-CSV-01 | Pass | Analytical CSV applies date filters and preserves exact metric values
+Inputs: {"date_from": "2026-10-02", "date_to": "2026-10-02"}
+Expected: {"http": 200, "utf8_bom": true, "rows": [{"date": "2026-10-02", "location_id": 1, "location": "Alpha", "department": "Production", "incidents": 2, "ppe_incidents": 2, "helmet": 1, "vest": 1, "gloves": 1, "uncategorized_ppe": 1, "restricted": 0, "other_incidents": 0, "compliance_records": 1, "compliant": 1, "pending": 0, "non_compliant": 0, "other_status": 0, "officer_overrides": 1}, {"date": "2026-10-02", "location_id": 2, "location": "Bravo", "department": "Logistics", "incidents": 1, "ppe_incidents": 0, "helmet": 0, "vest": 0, "gloves": 0, "uncategorized_ppe": 0, "restricted": 1, "other_incidents": 0, "compliance_records": 1, "compliant": 0, "pending": 1, "non_compliant": 0, "other_status": 0, "officer_overrides": 0}, {"date": "2026-10-02", "location_id": 3, "location": "Charlie", "department": "Production", "incidents": 1, "ppe_incidents": 0, "helmet": 0, "vest": 0, "gloves": 0, "uncategorized_ppe": 0, "restricted": 0, "other_incidents": 1, "compliance_records": 0, "compliant": 0, "pending": 0, "non_compliant": 0, "other_status": 0, "officer_overrides": 0}]}
+Actual: {"http": 200, "utf8_bom": true, "rows": [{"date": "2026-10-02", "location_id": 1, "location": "Alpha", "department": "Production", "incidents": 2, "ppe_incidents": 2, "helmet": 1, "vest": 1, "gloves": 1, "uncategorized_ppe": 1, "restricted": 0, "other_incidents": 0, "compliance_records": 1, "compliant": 1, "pending": 0, "non_compliant": 0, "other_status": 0, "officer_overrides": 1}, {"date": "2026-10-02", "location_id": 2, "location": "Bravo", "department": "Logistics", "incidents": 1, "ppe_incidents": 0, "helmet": 0, "vest": 0, "gloves": 0, "uncategorized_ppe": 0, "restricted": 1, "other_incidents": 0, "compliance_records": 1, "compliant": 0, "pending": 1, "non_compliant": 0, "other_status": 0, "officer_overrides": 0}, {"date": "2026-10-02", "location_id": 3, "location": "Charlie", "department": "Production", "incidents": 1, "ppe_incidents": 0, "helmet": 0, "vest": 0, "gloves": 0, "uncategorized_ppe": 0, "restricted": 0, "other_incidents": 1, "compliance_records": 0, "compliant": 0, "pending": 0, "non_compliant": 0, "other_status": 0, "officer_overrides": 0}]}
+
+ANA-FILTER-02 | Pass | Analytics department filters select exact dated location counts
+Inputs: {"department": "production"}
+Expected: [{"date": "2026-10-01", "location_id": 1, "location": "Alpha", "department": "Production", "incidents": 3, "ppe_incidents": 2, "helmet": 1, "vest": 1, "gloves": 1, "uncategorized_ppe": 0, "restricted": 1, "other_incidents": 0, "compliance_records": 1, "compliant": 0, "pending": 1, "non_compliant": 0, "other_status": 0, "officer_overrides": 0}, {"date": "2026-10-02", "location_id": 1, "location": "Alpha", "department": "Production", "incidents": 2, "ppe_incidents": 2, "helmet": 1, "vest": 1, "gloves": 1, "uncategorized_ppe": 1, "restricted": 0, "other_incidents": 0, "compliance_records": 1, "compliant": 1, "pending": 0, "non_compliant": 0, "other_status": 0, "officer_overrides": 1}, {"date": "2026-10-02", "location_id": 3, "location": "Charlie", "department": "Production", "incidents": 1, "ppe_incidents": 0, "helmet": 0, "vest": 0, "gloves": 0, "uncategorized_ppe": 0, "restricted": 0, "other_incidents": 1, "compliance_records": 0, "compliant": 0, "pending": 0, "non_compliant": 0, "other_status": 0, "officer_overrides": 0}, {"date": "2026-10-03", "location_id": 1, "location": "Alpha", "department": "Production", "incidents": 0, "ppe_incidents": 0, "helmet": 0, "vest": 0, "gloves": 0, "uncategorized_ppe": 0, "restricted": 0, "other_incidents": 0, "compliance_records": 1, "compliant": 1, "pending": 0, "non_compliant": 0, "other_status": 0, "officer_overrides": 0}]
+Actual: [{"date": "2026-10-01", "location_id": 1, "location": "Alpha", "department": "Production", "incidents": 3, "ppe_incidents": 2, "helmet": 1, "vest": 1, "gloves": 1, "uncategorized_ppe": 0, "restricted": 1, "other_incidents": 0, "compliance_records": 1, "compliant": 0, "pending": 1, "non_compliant": 0, "other_status": 0, "officer_overrides": 0}, {"date": "2026-10-02", "location_id": 1, "location": "Alpha", "department": "Production", "incidents": 2, "ppe_incidents": 2, "helmet": 1, "vest": 1, "gloves": 1, "uncategorized_ppe": 1, "restricted": 0, "other_incidents": 0, "compliance_records": 1, "compliant": 1, "pending": 0, "non_compliant": 0, "other_status": 0, "officer_overrides": 1}, {"date": "2026-10-02", "location_id": 3, "location": "Charlie", "department": "Production", "incidents": 1, "ppe_incidents": 0, "helmet": 0, "vest": 0, "gloves": 0, "uncategorized_ppe": 0, "restricted": 0, "other_incidents": 1, "compliance_records": 0, "compliant": 0, "pending": 0, "non_compliant": 0, "other_status": 0, "officer_overrides": 0}, {"date": "2026-10-03", "location_id": 1, "location": "Alpha", "department": "Production", "incidents": 0, "ppe_incidents": 0, "helmet": 0, "vest": 0, "gloves": 0, "uncategorized_ppe": 0, "restricted": 0, "other_incidents": 0, "compliance_records": 1, "compliant": 1, "pending": 0, "non_compliant": 0, "other_status": 0, "officer_overrides": 0}]
+
+ANA-CSV-02 | Pass | Analytical CSV applies department filters and preserves exact metric values
+Inputs: {"department": "production"}
+Expected: {"http": 200, "utf8_bom": true, "rows": [{"date": "2026-10-01", "location_id": 1, "location": "Alpha", "department": "Production", "incidents": 3, "ppe_incidents": 2, "helmet": 1, "vest": 1, "gloves": 1, "uncategorized_ppe": 0, "restricted": 1, "other_incidents": 0, "compliance_records": 1, "compliant": 0, "pending": 1, "non_compliant": 0, "other_status": 0, "officer_overrides": 0}, {"date": "2026-10-02", "location_id": 1, "location": "Alpha", "department": "Production", "incidents": 2, "ppe_incidents": 2, "helmet": 1, "vest": 1, "gloves": 1, "uncategorized_ppe": 1, "restricted": 0, "other_incidents": 0, "compliance_records": 1, "compliant": 1, "pending": 0, "non_compliant": 0, "other_status": 0, "officer_overrides": 1}, {"date": "2026-10-02", "location_id": 3, "location": "Charlie", "department": "Production", "incidents": 1, "ppe_incidents": 0, "helmet": 0, "vest": 0, "gloves": 0, "uncategorized_ppe": 0, "restricted": 0, "other_incidents": 1, "compliance_records": 0, "compliant": 0, "pending": 0, "non_compliant": 0, "other_status": 0, "officer_overrides": 0}, {"date": "2026-10-03", "location_id": 1, "location": "Alpha", "department": "Production", "incidents": 0, "ppe_incidents": 0, "helmet": 0, "vest": 0, "gloves": 0, "uncategorized_ppe": 0, "restricted": 0, "other_incidents": 0, "compliance_records": 1, "compliant": 1, "pending": 0, "non_compliant": 0, "other_status": 0, "officer_overrides": 0}]}
+Actual: {"http": 200, "utf8_bom": true, "rows": [{"date": "2026-10-01", "location_id": 1, "location": "Alpha", "department": "Production", "incidents": 3, "ppe_incidents": 2, "helmet": 1, "vest": 1, "gloves": 1, "uncategorized_ppe": 0, "restricted": 1, "other_incidents": 0, "compliance_records": 1, "compliant": 0, "pending": 1, "non_compliant": 0, "other_status": 0, "officer_overrides": 0}, {"date": "2026-10-02", "location_id": 1, "location": "Alpha", "department": "Production", "incidents": 2, "ppe_incidents": 2, "helmet": 1, "vest": 1, "gloves": 1, "uncategorized_ppe": 1, "restricted": 0, "other_incidents": 0, "compliance_records": 1, "compliant": 1, "pending": 0, "non_compliant": 0, "other_status": 0, "officer_overrides": 1}, {"date": "2026-10-02", "location_id": 3, "location": "Charlie", "department": "Production", "incidents": 1, "ppe_incidents": 0, "helmet": 0, "vest": 0, "gloves": 0, "uncategorized_ppe": 0, "restricted": 0, "other_incidents": 1, "compliance_records": 0, "compliant": 0, "pending": 0, "non_compliant": 0, "other_status": 0, "officer_overrides": 0}, {"date": "2026-10-03", "location_id": 1, "location": "Alpha", "department": "Production", "incidents": 0, "ppe_incidents": 0, "helmet": 0, "vest": 0, "gloves": 0, "uncategorized_ppe": 0, "restricted": 0, "other_incidents": 0, "compliance_records": 1, "compliant": 1, "pending": 0, "non_compliant": 0, "other_status": 0, "officer_overrides": 0}]}
+
+ANA-FILTER-03 | Pass | Analytics location filters select exact dated location counts
+Inputs: {"location_id": 1}
+Expected: [{"date": "2026-10-01", "location_id": 1, "location": "Alpha", "department": "Production", "incidents": 3, "ppe_incidents": 2, "helmet": 1, "vest": 1, "gloves": 1, "uncategorized_ppe": 0, "restricted": 1, "other_incidents": 0, "compliance_records": 1, "compliant": 0, "pending": 1, "non_compliant": 0, "other_status": 0, "officer_overrides": 0}, {"date": "2026-10-02", "location_id": 1, "location": "Alpha", "department": "Production", "incidents": 2, "ppe_incidents": 2, "helmet": 1, "vest": 1, "gloves": 1, "uncategorized_ppe": 1, "restricted": 0, "other_incidents": 0, "compliance_records": 1, "compliant": 1, "pending": 0, "non_compliant": 0, "other_status": 0, "officer_overrides": 1}, {"date": "2026-10-03", "location_id": 1, "location": "Alpha", "department": "Production", "incidents": 0, "ppe_incidents": 0, "helmet": 0, "vest": 0, "gloves": 0, "uncategorized_ppe": 0, "restricted": 0, "other_incidents": 0, "compliance_records": 1, "compliant": 1, "pending": 0, "non_compliant": 0, "other_status": 0, "officer_overrides": 0}]
+Actual: [{"date": "2026-10-01", "location_id": 1, "location": "Alpha", "department": "Production", "incidents": 3, "ppe_incidents": 2, "helmet": 1, "vest": 1, "gloves": 1, "uncategorized_ppe": 0, "restricted": 1, "other_incidents": 0, "compliance_records": 1, "compliant": 0, "pending": 1, "non_compliant": 0, "other_status": 0, "officer_overrides": 0}, {"date": "2026-10-02", "location_id": 1, "location": "Alpha", "department": "Production", "incidents": 2, "ppe_incidents": 2, "helmet": 1, "vest": 1, "gloves": 1, "uncategorized_ppe": 1, "restricted": 0, "other_incidents": 0, "compliance_records": 1, "compliant": 1, "pending": 0, "non_compliant": 0, "other_status": 0, "officer_overrides": 1}, {"date": "2026-10-03", "location_id": 1, "location": "Alpha", "department": "Production", "incidents": 0, "ppe_incidents": 0, "helmet": 0, "vest": 0, "gloves": 0, "uncategorized_ppe": 0, "restricted": 0, "other_incidents": 0, "compliance_records": 1, "compliant": 1, "pending": 0, "non_compliant": 0, "other_status": 0, "officer_overrides": 0}]
+
+ANA-CSV-03 | Pass | Analytical CSV applies location filters and preserves exact metric values
+Inputs: {"location_id": 1}
+Expected: {"http": 200, "utf8_bom": true, "rows": [{"date": "2026-10-01", "location_id": 1, "location": "Alpha", "department": "Production", "incidents": 3, "ppe_incidents": 2, "helmet": 1, "vest": 1, "gloves": 1, "uncategorized_ppe": 0, "restricted": 1, "other_incidents": 0, "compliance_records": 1, "compliant": 0, "pending": 1, "non_compliant": 0, "other_status": 0, "officer_overrides": 0}, {"date": "2026-10-02", "location_id": 1, "location": "Alpha", "department": "Production", "incidents": 2, "ppe_incidents": 2, "helmet": 1, "vest": 1, "gloves": 1, "uncategorized_ppe": 1, "restricted": 0, "other_incidents": 0, "compliance_records": 1, "compliant": 1, "pending": 0, "non_compliant": 0, "other_status": 0, "officer_overrides": 1}, {"date": "2026-10-03", "location_id": 1, "location": "Alpha", "department": "Production", "incidents": 0, "ppe_incidents": 0, "helmet": 0, "vest": 0, "gloves": 0, "uncategorized_ppe": 0, "restricted": 0, "other_incidents": 0, "compliance_records": 1, "compliant": 1, "pending": 0, "non_compliant": 0, "other_status": 0, "officer_overrides": 0}]}
+Actual: {"http": 200, "utf8_bom": true, "rows": [{"date": "2026-10-01", "location_id": 1, "location": "Alpha", "department": "Production", "incidents": 3, "ppe_incidents": 2, "helmet": 1, "vest": 1, "gloves": 1, "uncategorized_ppe": 0, "restricted": 1, "other_incidents": 0, "compliance_records": 1, "compliant": 0, "pending": 1, "non_compliant": 0, "other_status": 0, "officer_overrides": 0}, {"date": "2026-10-02", "location_id": 1, "location": "Alpha", "department": "Production", "incidents": 2, "ppe_incidents": 2, "helmet": 1, "vest": 1, "gloves": 1, "uncategorized_ppe": 1, "restricted": 0, "other_incidents": 0, "compliance_records": 1, "compliant": 1, "pending": 0, "non_compliant": 0, "other_status": 0, "officer_overrides": 1}, {"date": "2026-10-03", "location_id": 1, "location": "Alpha", "department": "Production", "incidents": 0, "ppe_incidents": 0, "helmet": 0, "vest": 0, "gloves": 0, "uncategorized_ppe": 0, "restricted": 0, "other_incidents": 0, "compliance_records": 1, "compliant": 1, "pending": 0, "non_compliant": 0, "other_status": 0, "officer_overrides": 0}]}
+
+ANA-FILTER-04 | Pass | Analytics combined filters select exact dated location counts
+Inputs: {"date_from": "2026-10-02", "date_to": "2026-10-02", "department": "Production", "location_id": 1}
+Expected: [{"date": "2026-10-02", "location_id": 1, "location": "Alpha", "department": "Production", "incidents": 2, "ppe_incidents": 2, "helmet": 1, "vest": 1, "gloves": 1, "uncategorized_ppe": 1, "restricted": 0, "other_incidents": 0, "compliance_records": 1, "compliant": 1, "pending": 0, "non_compliant": 0, "other_status": 0, "officer_overrides": 1}]
+Actual: [{"date": "2026-10-02", "location_id": 1, "location": "Alpha", "department": "Production", "incidents": 2, "ppe_incidents": 2, "helmet": 1, "vest": 1, "gloves": 1, "uncategorized_ppe": 1, "restricted": 0, "other_incidents": 0, "compliance_records": 1, "compliant": 1, "pending": 0, "non_compliant": 0, "other_status": 0, "officer_overrides": 1}]
+
+ANA-CSV-04 | Pass | Analytical CSV applies combined filters and preserves exact metric values
+Inputs: {"date_from": "2026-10-02", "date_to": "2026-10-02", "department": "Production", "location_id": 1}
+Expected: {"http": 200, "utf8_bom": true, "rows": [{"date": "2026-10-02", "location_id": 1, "location": "Alpha", "department": "Production", "incidents": 2, "ppe_incidents": 2, "helmet": 1, "vest": 1, "gloves": 1, "uncategorized_ppe": 1, "restricted": 0, "other_incidents": 0, "compliance_records": 1, "compliant": 1, "pending": 0, "non_compliant": 0, "other_status": 0, "officer_overrides": 1}]}
+Actual: {"http": 200, "utf8_bom": true, "rows": [{"date": "2026-10-02", "location_id": 1, "location": "Alpha", "department": "Production", "incidents": 2, "ppe_incidents": 2, "helmet": 1, "vest": 1, "gloves": 1, "uncategorized_ppe": 1, "restricted": 0, "other_incidents": 0, "compliance_records": 1, "compliant": 1, "pending": 0, "non_compliant": 0, "other_status": 0, "officer_overrides": 1}]}
+
+Script totals: {"Pass": 13, "Fail": 0, "Blocked": 0}
+RAW STDERR:
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:147: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  return self._jws.encode(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:368: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  decoded = self.decode_complete(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:147: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  return self._jws.encode(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:368: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  decoded = self.decode_complete(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:147: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  return self._jws.encode(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:368: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  decoded = self.decode_complete(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:147: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  return self._jws.encode(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:368: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  decoded = self.decode_complete(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:147: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  return self._jws.encode(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:368: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  decoded = self.decode_complete(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:147: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  return self._jws.encode(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:368: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  decoded = self.decode_complete(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:147: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  return self._jws.encode(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:368: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  decoded = self.decode_complete(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:147: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  return self._jws.encode(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:368: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  decoded = self.decode_complete(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:147: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  return self._jws.encode(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:368: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  decoded = self.decode_complete(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:147: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  return self._jws.encode(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:368: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  decoded = self.decode_complete(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:147: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  return self._jws.encode(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:368: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  decoded = self.decode_complete(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:147: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  return self._jws.encode(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:368: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  decoded = self.decode_complete(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:147: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  return self._jws.encode(
+C:\Users\DELL\AppData\Local\Programs\Python\Python313\Lib\site-packages\jwt\api_jwt.py:368: InsecureKeyLengthWarning: The HMAC key is 31 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  decoded = self.decode_complete(
+
+
+
+FINAL TOTALS
+Executed: 49
+Passed: 49
+Failed: 0
+Blocked: 0
+Total cases: 49

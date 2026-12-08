@@ -8,13 +8,16 @@ __pycache__/
 ai_module/output/
 ai_module/evidence/
 
-# Legacy scratch image; maintained test media lives under ai_module/Tests/.
+# Legacy scratch image; maintained test media lives under testing/support/fixtures/.
 /test.jpg
 
 # Large or machine-specific files kept out of the repository.
 *.zip
 kernel.errors.txt
 ai_module/Tests/videos/
+testing/support/fixtures/videos/
+testing/reports/ai_output/
+testing/reports/.new-features-temp-*/
 # Rebuilt by export_openvino.py; the app falls back to the .pt model without it.
 ai_module/models/*_openvino_model/
 # Local maintenance script that resets every user's password.

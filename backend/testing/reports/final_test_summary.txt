@@ -1,0 +1,58 @@
+VISIONGUARD - FINAL FUNCTIONAL TEST SUMMARY
+
+Category                                      Passed    Failed    Blocked
+Existing automated assertion checks              433         0          9
+New focused automated functional test cases        49         0          0
+Developer-confirmed manual test cases              16         0          0
+
+COUNT DEFINITIONS
+- 433 is a count of existing assertion source locations, not 433 independent
+  functional test cases. Repeated evaluations were grouped at their source site.
+- 49 is a count of named focused functional test cases; each can verify several
+  fields or assertions. These cases cover editing, incident reporting and analytics.
+- 16 is a count of manual scenarios MT-01 through MT-16 explicitly confirmed
+  passed by the project developer. The assistant did not observe or rerun them.
+- Do not combine these different units into a claim of 498 independent test cases.
+- Reported failed checks/cases: 0. Blocked automated checks: 9.
+
+BLOCKED AUTOMATED COVERAGE
+- 3 optional configured-PostgreSQL assertions in test_restricted_zones.py.
+- 5 optional configured-PostgreSQL assertions in test_incident_persistence.py.
+- 1 configured-data release-audit entry point in test_release_audit.py.
+These remain blocked/unexecuted in the historical automated reports. Manual
+confirmation does not change their recorded status.
+
+EVIDENCE
+- reports/existing_tests.txt: unchanged original execution evidence, including
+  isolation notes, individual assertion outcomes and exclusions.
+- reports/new_features_tests.txt: unchanged original evidence for all 49 named cases.
+- reports/srs_test_catalogue.txt: unchanged representative catalogue. Its pending
+  manual coverage reflects the evidence available when that catalogue was prepared.
+- manual/manual_test_report.txt: subsequent developer confirmations for MT-01..MT-16.
+
+LIMITATIONS AND PROVENANCE
+- Automated functional checks used isolated in-memory SQLite, captured email and
+  temporary evidence. They do not establish PostgreSQL-specific behavior, actual
+  SMTP delivery, model accuracy, performance or production deployment readiness.
+- Manual confirmations cover assigned-location views, webcam/file monitoring,
+  PPE/restricted-zone detection, switching/stopping, incident recording, evidence
+  display and role notifications. No environment details or measurements were supplied.
+- Self-signup and any other cases absent from the evidence remain unverified.
+- Reorganization/import verification is maintenance verification, not an additional
+  functional execution. It does not change the 433/49/16 historical totals.
+- Historical paths and source-line references were retained verbatim in moved reports.
+  Current test locations are described in ../README.md.
+
+RELOCATION VERIFICATION (NOT A FUNCTIONAL TEST RUN)
+- Syntax checked for all 22 moved Python test/support modules; original assertion
+  expressions and counts were unchanged.
+- 23 import checks passed, including the old runtime-helper compatibility path.
+  No test bodies, database connections, SMTP delivery or application startup ran.
+  The shutdown module's main import was stubbed to avoid import-time migrations.
+- SHA-256 checks confirmed all 3 historical text reports, 10 fixtures and 17
+  generated AI testing outputs were unchanged after moving.
+- Hashes of 33 application Python files were unchanged.
+- The compatibility path and relocated realtime helper were verified to reference
+  one physical file via an NTFS hard link.
+- The engine script's original backend/test.jpg prerequisite is absent; this
+  pre-existing limitation was retained and no substitute fixture was introduced.

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Sidebar from "./Sidebar";
 import { Icon } from "./Icons";
@@ -9,7 +9,7 @@ import SelectMenu from "./SelectMenu";
 
 const STATUS_LABELS = { compliant: "Compliant", "non-compliant": "Non-compliant", pending: "Pending" };
 const statusClass = (s) => ({ compliant: "green", "non-compliant": "red", pending: "yellow" }[s] || "gray");
-const emptyFilters = { status: "", location_id: "", date_from: "", date_to: "" };
+const emptyFilters = { status: "", location_id: "", department: "", date_from: "", date_to: "" };
 const emptyStats = { compliant: 0, nonCompliant: 0, pending: 0, total: 0, totalViolations: 0, complianceRate: null };
 
 const localToday = () => {
@@ -24,12 +24,49 @@ const formatDay = (value) => {
 };
 
 const queryParams = (filters) => Object.fromEntries(Object.entries(filters).filter(([, value]) => value !== ""));
+const analyticsParams = ({ status, ...filters }) => queryParams(filters);
+
+function DailyTrendChart({ title, rows, series, compliance = false }) {
+  const maximum = Math.max(1, ...rows.flatMap(row => series.map(item => row[item.key] || 0)));
+  return (
+    <section className="content-section analytics-panel">
+      <h3 className="section-title">{title}</h3>
+      <p>Daily counts; bar lengths share a scale from 0 to {maximum}.</p>
+      <div className="table-scroll" style={{ maxHeight: 320, overflowY: "auto" }}>
+        <table>
+          <thead><tr><th>Date</th>{series.map(item => <th key={item.key}>{item.label}</th>)}</tr></thead>
+          <tbody>
+            {rows.map(row => (
+              <tr key={row.date}>
+                <td style={{ whiteSpace: "nowrap" }}>{row.date}</td>
+                {series.map(item => (
+                  <td key={item.key}>
+                    {compliance && !row.compliance_records ? <span>No record</span> : (
+                      <div aria-label={`${row.date}, ${item.label}: ${row[item.key] || 0}`}>
+                        <strong>{row[item.key] || 0}</strong>
+                        <div className="bar-track" style={{ minWidth: 48 }} aria-hidden="true">
+                          <span className={`bar-fill ${item.tone}`} style={{ width: `${((row[item.key] || 0) / maximum) * 100}%` }} />
+                        </div>
+                      </div>
+                    )}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
 
 export default function ComplianceRecords() {
   const navigate = useNavigate();
   const [records, setRecords] = useState([]);
   const [locations, setLocations] = useState([]);
   const [stats, setStats] = useState(emptyStats);
+  const [analytics, setAnalytics] = useState([]);
+  const requestSequence = useRef(0);
   const [filters, setFilters] = useState(emptyFilters);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -39,20 +76,28 @@ export default function ComplianceRecords() {
   const [review, setReview] = useState(null);
 
   const fetchData = useCallback(async (quiet = false) => {
+    const requestId = ++requestSequence.current;
     if (!quiet) setLoading(true);
     try {
       const params = queryParams(filters);
-      const [recordsRes, statsRes] = await Promise.all([
+      const [recordsRes, statsRes, analyticsRes] = await Promise.all([
         api.get("/officer/compliance-records", { params }),
         api.get("/officer/compliance-stats", { params }),
+        api.get("/officer/compliance-records/analytics", { params: analyticsParams(filters) }),
       ]);
+      if (requestId !== requestSequence.current) return;
       setRecords(recordsRes.data || []);
       setStats({ ...emptyStats, ...(statsRes.data || {}) });
+      setAnalytics(analyticsRes.data?.rows || []);
       setError("");
     } catch (requestError) {
+      if (requestId !== requestSequence.current) return;
+      setRecords([]);
+      setStats(emptyStats);
+      setAnalytics([]);
       setError(apiErrorMessage(requestError, "Failed to load compliance records.", navigate));
     } finally {
-      setLoading(false);
+      if (requestId === requestSequence.current) setLoading(false);
     }
   }, [filters, navigate]);
 
@@ -86,13 +131,16 @@ export default function ComplianceRecords() {
     }
   };
 
-  const exportCsv = async () => {
-    setBusy("export");
+  const exportCsv = async (kind = "records") => {
+    const analytical = kind === "analytics";
+    setBusy(analytical ? "analytics-export" : "export");
     setError("");
     try {
-      const response = await api.get("/officer/compliance-records/export", { params: queryParams(filters), responseType: "blob" });
+      const response = await api.get(analytical ? "/officer/compliance-records/analytics/export" : "/officer/compliance-records/export", {
+        params: analytical ? analyticsParams(filters) : queryParams(filters), responseType: "blob",
+      });
       const disposition = response.headers?.["content-disposition"] || "";
-      const filename = disposition.match(/filename="([^"]+)"/)?.[1] || `visionguard-compliance-${localToday()}.csv`;
+      const filename = disposition.match(/filename="([^"]+)"/)?.[1] || `visionguard-${analytical ? "analytics" : "compliance"}-${localToday()}.csv`;
       const url = window.URL.createObjectURL(new Blob([response.data], { type: "text/csv" }));
       const link = document.createElement("a");
       link.href = url;
@@ -101,8 +149,11 @@ export default function ComplianceRecords() {
       link.click();
       link.remove();
       window.URL.revokeObjectURL(url);
-      setSuccess(`Exported ${records.length} record(s) to ${filename}.`);
+      setSuccess(`Exported ${analytical ? "filtered analytical data" : `${records.length} record(s)`} to ${filename}.`);
     } catch (requestError) {
+      if (requestError.response?.data instanceof Blob) {
+        try { requestError.response.data = JSON.parse(await requestError.response.data.text()); } catch {}
+      }
       setError(apiErrorMessage(requestError, "Could not export the CSV file.", navigate));
     } finally {
       setBusy("");
@@ -130,7 +181,7 @@ export default function ComplianceRecords() {
 
   const rate = stats.complianceRate;
   const statCards = [
-    { label: "Compliance Rate", value: rate === null || rate === undefined ? "—" : `${rate}%`, icon: "chart", tone: "blue" },
+    { label: "Incident-based Compliant Records", value: rate === null || rate === undefined ? "—" : `${rate}%`, icon: "chart", tone: "blue" },
     { label: "Compliant", value: stats.compliant, icon: "check", tone: "green" },
     { label: "Pending", value: stats.pending, icon: "clock", tone: "amber" },
     { label: "Non-Compliant", value: stats.nonCompliant, icon: "x", tone: "red" },
@@ -140,6 +191,14 @@ export default function ComplianceRecords() {
   const pendingPct = ((stats.pending || 0) / total) * 100;
   const nonCompliantPct = ((stats.nonCompliant || 0) / total) * 100;
   const filtered = Object.values(filters).some(Boolean);
+  const departments = [...new Set(locations.map(location => location.department).filter(Boolean))].sort();
+  const daily = Object.values(analytics.reduce((days, row) => {
+    if (!days[row.date]) days[row.date] = { date: row.date };
+    Object.entries(row).forEach(([key, value]) => {
+      if (key !== "location_id" && typeof value === "number") days[row.date][key] = (days[row.date][key] || 0) + value;
+    });
+    return days;
+  }, {})).sort((a, b) => a.date.localeCompare(b.date));
 
   return (
     <div className="page-layout admin-shell">
@@ -152,7 +211,7 @@ export default function ComplianceRecords() {
             <div className="dashboard-subtitle">One record per location per day, built from that day's incidents and corrective actions.</div>
           </div>
           <div className="topbar-actions">
-            <button type="button" className="btn btn-primary btn-sm" onClick={exportCsv} disabled={busy === "export" || loading}>
+            <button type="button" className="btn btn-primary btn-sm" onClick={() => exportCsv()} disabled={Boolean(busy) || loading}>
               <Icon name="clipboard" size={16} /> {busy === "export" ? "Exporting..." : "Export CSV"}
             </button>
           </div>
@@ -173,7 +232,7 @@ export default function ComplianceRecords() {
         <div className="content-section analytics-panel compliance-overview">
           <div className="panel-heading">
             <div>
-              <h2 className="section-title">Compliance Mix</h2>
+              <h2 className="section-title">Incident-based Compliance Record Mix</h2>
               <p>{stats.total || 0} record(s) · {stats.totalViolations || 0} violation(s){filtered ? " · filtered" : ""}</p>
             </div>
             <span className="live-chip">Updates automatically</span>
@@ -188,6 +247,7 @@ export default function ComplianceRecords() {
             <div><span className="legend-dot amber" /><strong>Pending</strong><span>Violations happened and are still being handled.</span></div>
             <div><span className="legend-dot red" /><strong>Non-compliant</strong><span>Violations happened; all of them have been handled.</span></div>
           </div>
+          <p>Percentage of stored location/day records marked compliant, including officer overrides. This is not a PPE usage rate or proof of monitoring coverage.</p>
         </div>
 
         <div className="content-section filter-section">
@@ -212,7 +272,7 @@ export default function ComplianceRecords() {
           <div className="section-heading">
             <div>
               <h2 className="section-title">Filters</h2>
-              <p>Filters also apply to the CSV export.</p>
+              <p>Date, department and location apply to records, analytics and their CSV exports. Status applies only to the records and record summary.</p>
             </div>
           </div>
           <div className="compliance-filter-grid">
@@ -240,6 +300,15 @@ export default function ComplianceRecords() {
               />
             </div>
             <div className="form-group">
+              <label className="form-label" htmlFor="filter-department">Department</label>
+              <SelectMenu
+                id="filter-department"
+                value={filters.department}
+                options={[{ value: "", label: "All departments" }, ...departments.map(department => ({ value: department, label: department }))]}
+                onChange={(department) => setFilters({ ...filters, department })}
+              />
+            </div>
+            <div className="form-group">
               <label className="form-label" htmlFor="filter-from">From</label>
               <input id="filter-from" type="date" className="form-input" value={filters.date_from} onChange={(e) => setFilters({ ...filters, date_from: e.target.value })} />
             </div>
@@ -253,6 +322,44 @@ export default function ComplianceRecords() {
 
         {error && <div className="alert alert-error" role="alert">{error}</div>}
         {success && <div className="alert alert-success" role="status">{success}</div>}
+
+        <section className="content-section">
+          <div className="section-heading">
+            <div>
+              <h2 className="section-title">Safety Analytics</h2>
+              <p>Counts from stored incidents and compliance records, grouped by server-local day. Location and department use current location details.</p>
+            </div>
+            <button type="button" className="btn btn-primary btn-sm" onClick={() => exportCsv("analytics")} disabled={Boolean(busy) || loading}>
+              <Icon name="clipboard" size={16} /> {busy === "analytics-export" ? "Exporting..." : "Export Analytics CSV"}
+            </button>
+          </div>
+          <p>PPE categories count incidents missing each item; one incident may appear in several categories. No PPE usage percentages are inferred.</p>
+          <p>Status trends show the current stored status for each record's date, including officer overrides, rather than a history of status changes. Dates without records are omitted; zero incidents means none recorded, not verified safety.</p>
+          {loading ? <p className="loading-text">Loading analytics...</p> : daily.length === 0 ? (
+            <p className="loading-text">No incident or compliance records match the analytical filters.</p>
+          ) : (
+            <div className="admin-analytics-grid">
+              <DailyTrendChart title="PPE Violation Trends" rows={daily} series={[
+                { key: "helmet", label: "Helmet", tone: "blue" },
+                { key: "vest", label: "Safety vest", tone: "amber" },
+                { key: "gloves", label: "Gloves", tone: "green" },
+              ]} />
+              <DailyTrendChart title="Restricted-area Violation Trends" rows={daily} series={[
+                { key: "restricted", label: "Recorded incidents", tone: "red" },
+              ]} />
+              <DailyTrendChart title="Incident-based Compliance Status Trends" rows={daily} compliance series={[
+                { key: "compliant", label: "Compliant", tone: "green" },
+                { key: "pending", label: "Pending", tone: "amber" },
+                { key: "non_compliant", label: "Non-compliant", tone: "red" },
+              ]} />
+              <DailyTrendChart title="Incident Frequency" rows={daily} series={[
+                { key: "incidents", label: "All recorded incidents", tone: "blue" },
+                { key: "ppe_incidents", label: "PPE incidents", tone: "amber" },
+                { key: "uncategorized_ppe", label: "PPE without item category", tone: "red" },
+              ]} />
+            </div>
+          )}
+        </section>
 
         <div className="content-section">
           <h2 className="section-title">Records</h2>

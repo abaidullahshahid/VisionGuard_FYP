@@ -83,6 +83,27 @@ def publish_rule_instruction(db: Session, rule: models.SafetyRule, created_by: i
     return instruction
 
 
+def update_rule_instructions(db: Session, rule: models.SafetyRule, created_by: int = None, require_acknowledgement: bool = False) -> None:
+    """Refresh linked instructions in place within the caller's transaction."""
+
+    instructions = db.query(models.SafetyInstruction).filter(
+        models.SafetyInstruction.safety_rule_id == rule.id,
+    ).all()
+    if not instructions:
+        publish_rule_instruction(db, rule, created_by=created_by, notify=require_acknowledgement)
+        return
+    details = rule_details(rule, _location_name(db, rule.location_id))
+    for instruction in instructions:
+        instruction.title = details["title"]
+        instruction.content = details["description"]
+        instruction.category = details["category"]
+        if require_acknowledgement:
+            # An acknowledgement of the old policy does not cover the new one.
+            for acknowledgement in list(instruction.acknowledgements):
+                db.delete(acknowledgement)
+            notify_instruction_published(db, instruction)
+
+
 def ensure_rule_instructions(db: Session, location_ids: Iterable[int]) -> int:
     """Publish instructions for rules created before rules published them."""
 

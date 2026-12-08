@@ -5,7 +5,7 @@ from database import get_db
 import models, schemas
 from routers.auth import decode_token, hash_password
 from services.ai_monitor import monitor_manager
-from services.instruction_service import publish_rule_instruction
+from services.instruction_service import publish_rule_instruction, update_rule_instructions
 from services.notification_service import active_user_ids, notify
 from services.camera_stream import CameraStreamError
 from services.ppe_rule_service import ALL_PPE_ITEMS, NO_PPE, PPE_RULE_ITEMS
@@ -173,6 +173,29 @@ def list_locations(db: Session = Depends(get_db), payload=Depends(require_admin)
 def create_location(body: schemas.LocationCreate, db: Session = Depends(get_db), payload=Depends(require_admin)):
     loc = models.Location(name=body.name, zone=body.zone, department=body.department)
     db.add(loc); db.commit(); db.refresh(loc)
+    return loc
+
+
+@router.patch("/locations/{location_id}", response_model=schemas.LocationOut)
+def update_location(location_id: int, body: schemas.LocationUpdate, db: Session = Depends(get_db), payload=Depends(require_admin)):
+    loc = db.get(models.Location, location_id)
+    if loc is None:
+        raise HTTPException(status_code=404, detail="Location not found")
+    changes = body.model_dump(exclude_unset=True)
+    limits = {"name": 150, "zone": 100, "department": 100}
+    for field, value in changes.items():
+        if value is None or not value.strip():
+            raise HTTPException(status_code=422, detail=f"{field.capitalize()} is required")
+        changes[field] = value.strip()
+        if len(changes[field]) > limits[field]:
+            raise HTTPException(status_code=422, detail=f"{field.capitalize()} must be at most {limits[field]} characters")
+    renamed = "name" in changes and changes["name"] != loc.name
+    for field, value in changes.items():
+        setattr(loc, field, value)
+    if renamed:
+        for rule in loc.safety_rules:
+            update_rule_instructions(db, rule, created_by=int(payload.get("sub", 0)) or None)
+    db.commit(); db.refresh(loc)
     return loc
 
 
@@ -507,6 +530,44 @@ def create_rules(body: schemas.SafetyRuleBatchCreate, db: Session = Depends(get_
         "skipped": skipped,
         "detail": detail,
     }
+
+
+@router.patch("/safety-rules/{rule_id}", response_model=schemas.SafetyRuleOut)
+def update_rule(rule_id: int, body: schemas.SafetyRuleUpdate, db: Session = Depends(get_db), payload=Depends(require_admin)):
+    rule = db.get(models.SafetyRule, rule_id)
+    if rule is None:
+        raise HTTPException(status_code=404, detail="Rule not found")
+    if rule.is_restricted_area:
+        raise HTTPException(status_code=409, detail="Only PPE safety rules can be edited here")
+    changes = body.model_dump(exclude_unset=True)
+    ppe_type = changes.get("ppe_type", rule.ppe_type)
+    severity = changes.get("severity_level", rule.severity_level)
+    if ppe_type not in PPE_RULE_ITEMS:
+        raise HTTPException(status_code=422, detail="PPE type must be All PPE, Helmet, Safety Vest, Gloves, or No PPE")
+    if severity not in RULE_SEVERITIES:
+        raise HTTPException(status_code=422, detail="Unsupported safety-rule severity")
+    siblings = db.query(models.SafetyRule).filter(
+        models.SafetyRule.location_id == rule.location_id,
+        models.SafetyRule.id != rule.id,
+    ).all()
+    if any(other.is_restricted_area for other in siblings):
+        raise HTTPException(status_code=409, detail="This location is restricted, so PPE rules do not apply")
+    existing_ppe = {other.ppe_type for other in siblings if other.ppe_type}
+    if (ppe_type == NO_PPE and existing_ppe - {NO_PPE}) or (ppe_type != NO_PPE and NO_PPE in existing_ppe):
+        raise HTTPException(status_code=409, detail="No PPE cannot be combined with required PPE rules at the same location")
+    if ppe_type != rule.ppe_type and ppe_type in existing_ppe:
+        raise HTTPException(status_code=409, detail="This location already has that PPE rule")
+    if ppe_type == NO_PPE:
+        severity = "Low"
+    if (ppe_type, severity) != (rule.ppe_type, rule.severity_level):
+        rule.ppe_type = ppe_type
+        rule.severity_level = severity
+        update_rule_instructions(
+            db, rule, created_by=int(payload.get("sub", 0)) or None,
+            require_acknowledgement=True,
+        )
+    db.commit(); db.refresh(rule)
+    return rule
 
 
 @router.delete("/safety-rules/{rule_id}")

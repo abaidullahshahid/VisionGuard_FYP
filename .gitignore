@@ -1,0 +1,36 @@
+# Private settings; commit only the documented template.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+.aws/
+.ssh/
+
+# Local environments, dependencies and caches.
+venv/
+.venv/
+node_modules/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+.claude/
+.codex/
+
+# Private database snapshots and local data.
+/backups/
+*.sql
+*.db
+*.sqlite
+*.sqlite3
+
+# Generated testing media, incident evidence and disposable fixtures.
+/backend/ai_module/evidence/
+/backend/ai_module/output/
+/backend/testing/reports/ai_output/
+/backend/testing/support/fixtures/videos/
+/backend/testing/reports/.new-features-temp-*/
+/backend/testing/reports/visionguard-functional-*/

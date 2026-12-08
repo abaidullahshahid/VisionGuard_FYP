@@ -25,6 +25,7 @@ and by email.
 | `frontend/` | React web app (Create React App) |
 | `backend/` | FastAPI REST API, PostgreSQL models, services |
 | `backend/ai_module/` | YOLO11 PPE detection, tracking, violation and restricted-zone engines |
+| `backend/testing/` | Automated scripts, isolation support, manual confirmations and execution reports |
 
 ## Requirements
 
@@ -82,14 +83,25 @@ Open http://localhost:3000. The API documentation is at http://127.0.0.1:8000/do
 
 ## Tests
 
-```
+```powershell
 cd backend
-venv\Scripts\python test_rules_and_deletes.py
-venv\Scripts\python test_compliance_alerts.py
-venv\Scripts\python test_workflows.py
+venv\Scripts\python -B -m testing.automated.test_new_feature_editing
+venv\Scripts\python -B -m testing.automated.test_new_feature_incident_reports
+venv\Scripts\python -B -m testing.automated.test_new_feature_analytics
 ```
 
-(each `test_*.py` file runs on its own with an in-memory database)
+Run each script in a fresh process. The focused suites establish an in-memory
+database before application imports, capture email and isolate evidence storage.
+For guarded legacy-script commands, manual runners and limitations, see
+[backend/testing/README.md](backend/testing/README.md). Do not run blanket test
+discovery or configured-database checks against project data.
+
+Recorded results: **433 existing assertion checks passed**, **49 focused functional
+cases passed**, **16 developer-confirmed manual cases passed**, **0 failed** and
+**9 blocked automated checks**. Assertion checks and independent test cases are
+different units. Original evidence and the final summary are in
+[backend/testing/reports/](backend/testing/reports/); manual confirmations are in
+[backend/testing/manual/manual_test_report.txt](backend/testing/manual/manual_test_report.txt).
 
 ```
 cd frontend
@@ -98,5 +110,8 @@ npm test
 
 ## Not in the repository
 
-`backend/.env` (private settings), the Python `venv`, `node_modules`, large test
-videos and the generated OpenVINO model folder (rebuilt by `export_openvino.py`).
+`backend/.env` (private settings), database backups, incident evidence, Python
+environments, `node_modules`, large sample videos, generated annotated media and
+the generated OpenVINO model folder (rebuilt by `export_openvino.py`) stay local.
+The runtime `best_ppe_yolo11n.pt` checkpoint and the additional fine-tuned checkpoint
+are included under `backend/ai_module/models/`; the detector defaults to the former.

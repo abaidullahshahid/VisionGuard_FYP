@@ -1,0 +1,800 @@
+VISIONGUARD FYP - REPRESENTATIVE EXECUTED TEST CASE CATALOGUE
+Sources ONLY: backend/test_reports/existing_tests.txt; backend/test_reports/new_features_tests.txt
+Report execution dates: 08 December 2026 (Asia/Karachi). No tests were executed to prepare this catalogue.
+
+Scope and evidence rules
+- Catalogue IDs below identify evidence selections, not new tests or additional executions.
+- Existing-report checks are traced assertions. Their source line references are evidence locators, not freshly inspected source.
+- A catalogue row may combine closely related passed assertions from the same recorded scenario; it is not a new execution count.
+- New-feature selections retain their original test IDs in the Evidence field.
+- Unit = isolated deterministic logic/stubbed component check; Integration = API, database, filesystem or connected-component check.
+- Inputs not preserved in the reports are explicitly identified; missing request payloads/credentials have not been reconstructed.
+- Actual prose summarizes the recorded passed predicates; exact numeric/field values are stated only where those predicates or recorded actual values establish them.
+- Pass does not imply browser, real-camera, real-model or real-email verification. Pending items below were not executed and are not marked Pass.
+- Source totals are distinct: existing report 433 passed checks / 9 blocked entries; new report 49 passed named cases / 0 blocked. Catalogue rows are representative and must not be added to those execution totals.
+
+==========================================================================================
+UC-01: Login/Signup
+
+Test Case ID: TC-UC01-01
+Title: Successful fixture-account login
+Type: Integration
+Input/Steps: Submit the fixture login request; exact credentials are not retained for this response.
+Expected Result: Login response HTTP 200.
+Actual Result: Recorded login response was HTTP 200.
+Status: Pass
+Source test script: backend/test_incident_persistence.py
+Evidence: existing_tests.txt; test_incident_persistence.py:274
+Execution evidence: L274: Assertion completed successfully (1 evaluation(s))
+
+Test Case ID: TC-UC01-02
+Title: Login accepts the newly reset password
+Type: Integration
+Input/Steps: After the fixture password reset, POST /auth/login with email abaid@example.com and password newpass1.
+Expected Result: HTTP 200.
+Actual Result: HTTP 200; new password accepted.
+Status: Pass
+Source test script: backend/test_password_reset.py
+Evidence: existing_tests.txt; test_password_reset.py:83
+Execution evidence: L83: Assertion completed successfully (1 evaluation(s))
+
+Test Case ID: TC-UC01-03
+Title: Login rejects the superseded password
+Type: Integration
+Input/Steps: After the same reset, POST /auth/login with email abaid@example.com and password oldpass1.
+Expected Result: HTTP 401.
+Actual Result: HTTP 401; old password rejected.
+Status: Pass
+Source test script: backend/test_password_reset.py
+Evidence: existing_tests.txt; test_password_reset.py:84
+Execution evidence: L84: Assertion completed successfully (1 evaluation(s))
+
+Coverage / pending items:
+- Pending automated/manual: self-signup/registration, duplicate-registration and signup validation; neither report records an executed signup case.
+- Pending automated/manual: login form navigation/logout and inactive-account login rejection are not directly evidenced by the selected reports.
+
+==========================================================================================
+UC-02: Authenticate
+
+Test Case ID: TC-UC02-01
+Title: Reject demo-token access to protected role routes
+Type: Integration
+Input/Steps: Run the recorded demo-token role-route regression requests.
+Expected Result: HTTP 401 for each recorded request.
+Actual Result: All recorded requests returned HTTP 401.
+Status: Pass
+Source test script: backend/test_incident_persistence.py
+Evidence: existing_tests.txt; test_incident_persistence.py:268
+Execution evidence: L268: Assertion completed successfully (3 evaluation(s))
+
+Test Case ID: TC-UC02-02
+Title: Deny CSV export to worker credentials
+Type: Integration
+Input/Steps: {"role": "worker"}
+Expected Result: {"http": 403, "csv_returned": false}
+Actual Result: {"http": 403, "csv_returned": false}
+Status: Pass
+Source test script: backend/test_new_feature_incident_reports.py
+Evidence: new_features_tests.txt; original test ID INC-EXPORT-AUTH-01
+
+Test Case ID: TC-UC02-03
+Title: Deny CSV export to invalid credentials
+Type: Integration
+Input/Steps: {"role": "invalid"}
+Expected Result: {"http": 401, "csv_returned": false}
+Actual Result: {"http": 401, "csv_returned": false}
+Status: Pass
+Source test script: backend/test_new_feature_incident_reports.py
+Evidence: new_features_tests.txt; original test ID INC-EXPORT-AUTH-03
+
+Test Case ID: TC-UC02-04
+Title: Reject a login token used as a camera stream token
+Type: Integration
+Input/Steps: Request the camera stream with the invalid-stream credential fixture; report does not retain its token.
+Expected Result: HTTP 403.
+Actual Result: Invalid stream request returned HTTP 403.
+Status: Pass
+Source test script: backend/test_incident_persistence.py
+Evidence: existing_tests.txt; test_incident_persistence.py:304
+Execution evidence: L304: Assertion completed successfully (1 evaluation(s))
+
+Coverage / pending items:
+- Pending automated: JWT expiry and invalidation after account deactivation/role change. Passing deactivation CRUD does not establish token revocation.
+
+==========================================================================================
+UC-03: Manage Users and Roles
+
+Test Case ID: TC-UC03-01
+Title: Admin creates a user
+Type: Integration
+Input/Steps: Create the integration fixture user as Admin; complete payload is not recorded.
+Expected Result: HTTP 201.
+Actual Result: User creation response HTTP 201.
+Status: Pass
+Source test script: backend/test_incident_persistence.py
+Evidence: existing_tests.txt; test_incident_persistence.py:486
+Execution evidence: L486: Assertion completed successfully (1 evaluation(s))
+
+Test Case ID: TC-UC03-02
+Title: Admin deactivates a user
+Type: Integration
+Input/Steps: Update the fixture user's status to inactive.
+Expected Result: HTTP 200 and returned status inactive.
+Actual Result: HTTP 200; returned status was inactive.
+Status: Pass
+Source test script: backend/test_incident_persistence.py
+Evidence: existing_tests.txt; test_incident_persistence.py:492
+Execution evidence: L492: Assertion completed successfully (1 evaluation(s))
+
+Test Case ID: TC-UC03-03
+Title: Promote an account to Admin
+Type: Integration
+Input/Steps: Apply the recorded role-promotion update.
+Expected Result: Returned role admin; department cleared.
+Actual Result: Returned role was admin and department was null.
+Status: Pass
+Source test script: backend/test_workflows.py
+Evidence: existing_tests.txt; test_workflows.py:235
+Execution evidence: L235: Assertion completed successfully (1 evaluation(s))
+
+Test Case ID: TC-UC03-04
+Title: Admin deletes a user
+Type: Integration
+Input/Steps: DELETE /admin/users/{created_user.id} using Admin credentials.
+Expected Result: HTTP 200.
+Actual Result: HTTP 200.
+Status: Pass
+Source test script: backend/test_incident_persistence.py
+Evidence: existing_tests.txt; test_incident_persistence.py:493
+Execution evidence: L493: Assertion completed successfully (1 evaluation(s))
+
+Coverage / pending items:
+- Representative CRUD/role checks only; pending manual: user-management UI and complete role-change workflows.
+
+==========================================================================================
+UC-04: Manage Departments and Locations
+
+Test Case ID: TC-UC04-01
+Title: Admin creates a location
+Type: Integration
+Input/Steps: Create the integration fixture location as Admin; complete payload is not recorded.
+Expected Result: HTTP 201.
+Actual Result: Location creation response HTTP 201.
+Status: Pass
+Source test script: backend/test_incident_persistence.py
+Evidence: existing_tests.txt; test_incident_persistence.py:503
+Execution evidence: L503: Assertion completed successfully (1 evaluation(s))
+
+Test Case ID: TC-UC04-02
+Title: Location update persists through a fresh session and list API
+Type: Integration
+Input/Steps: {"name": " Alpha Updated ", "zone": " A2 ", "department": " Operations "}
+Expected Result: {"http": 200, "same_id": true, "stored": ["Alpha Updated", "A2", "Operations"], "listed": ["Alpha Updated", "A2", "Operations"]}
+Actual Result: {"http": 200, "same_id": true, "stored": ["Alpha Updated", "A2", "Operations"], "listed": ["Alpha Updated", "A2", "Operations"]}
+Status: Pass
+Source test script: backend/test_new_feature_editing.py
+Evidence: new_features_tests.txt; original test ID LOC-01
+
+Test Case ID: TC-UC04-03
+Title: Editing preserves camera, worker assignment, incident and rule relationships
+Type: Integration
+Input/Steps: {"name": " Alpha Updated ", "zone": " A2 ", "department": " Operations "}
+Expected Result: {"http": 200, "camera_location_preserved": true, "worker_assignment_preserved": true, "incident_preserved": true, "rule_location_preserved": true, "counts": [1, 1, 1, 1]}
+Actual Result: {"http": 200, "camera_location_preserved": true, "worker_assignment_preserved": true, "incident_preserved": true, "rule_location_preserved": true, "counts": [1, 1, 1, 1]}
+Status: Pass
+Source test script: backend/test_new_feature_editing.py
+Evidence: new_features_tests.txt; original test ID LOC-02
+
+Test Case ID: TC-UC04-04
+Title: Prevent deletion of a location with cameras
+Type: Integration
+Input/Steps: Attempt the fixture location deletion while it still has cameras.
+Expected Result: HTTP 409 with a camera-related explanation.
+Actual Result: HTTP 409; detail contained camera.
+Status: Pass
+Source test script: backend/test_workflows.py
+Evidence: existing_tests.txt; test_workflows.py:184
+Execution evidence: L184: Assertion completed successfully (1 evaluation(s))
+
+Coverage / pending items:
+- Department coverage concerns location fields/relationships. Independent department CRUD is not evidenced; pending automated/manual if required by the SRS.
+
+==========================================================================================
+UC-05: Configure Safety Rules
+
+Test Case ID: TC-UC05-01
+Title: PPE and severity update persists without replacing rule or incident
+Type: Integration
+Input/Steps: {"ppe_type": "Safety Vest", "severity_level": "Critical"}
+Expected Result: {"http": 200, "same_id": true, "stored": ["Safety Vest", "Critical"], "same_location": true, "rules": 1, "incidents": 1}
+Actual Result: {"http": 200, "same_id": true, "stored": ["Safety Vest", "Critical"], "same_location": true, "rules": 1, "incidents": 1}
+Status: Pass
+Source test script: backend/test_new_feature_editing.py
+Evidence: new_features_tests.txt; original test ID PPE-01
+
+Test Case ID: TC-UC05-02
+Title: Existing reloader picks up an edited rule after its polling interval
+Type: Integration
+Input/Steps: {"patch": {"ppe_type": "Safety Vest", "severity_level": "Critical"}, "clock_seconds": [0, 4, 6, 12]}
+Expected Result: {"http": 200, "before": ["helmet"], "before_interval": null, "after_interval": ["vest"], "unchanged": null}
+Actual Result: {"http": 200, "before": ["helmet"], "before_interval": null, "after_interval": ["vest"], "unchanged": null}
+Status: Pass
+Source test script: backend/test_new_feature_editing.py
+Evidence: new_features_tests.txt; original test ID PPE-02
+
+Test Case ID: TC-UC05-03
+Title: Edited rule updates existing worker instruction and requires fresh acknowledgement
+Type: Integration
+Input/Steps: {"ppe_type": "Safety Vest", "severity_level": "Critical"}
+Expected Result: {"title": "Safety Vest Required at Alpha", "instructions": 1, "same_rule": true, "old_acknowledgements": 0, "equipment": ["Safety Vest"], "acknowledged": false}
+Actual Result: {"title": "Safety Vest Required at Alpha", "instructions": 1, "same_rule": true, "old_acknowledgements": 0, "equipment": ["Safety Vest"], "acknowledged": false}
+Status: Pass
+Source test script: backend/test_new_feature_editing.py
+Evidence: new_features_tests.txt; original test ID PPE-03
+
+Test Case ID: TC-UC05-04
+Title: Reject unsupported PPE rule types
+Type: Integration
+Input/Steps: Submit the recorded invalid PPE rule fixtures; exact rejected type list is not retained in this assertion.
+Expected Result: HTTP 422 for each rejected fixture.
+Actual Result: All recorded invalid fixtures returned HTTP 422.
+Status: Pass
+Source test script: backend/test_ppe_rules.py
+Evidence: existing_tests.txt; test_ppe_rules.py:128
+Execution evidence: L128: Assertion completed successfully (3 evaluation(s))
+
+Coverage / pending items:
+- Edited rule refresh was checked with a controlled polling clock; pending manual: observe the edited rule during real camera/model operation.
+
+==========================================================================================
+UC-06: Manage Camera/Video Sources
+
+Test Case ID: TC-UC06-01
+Title: Admin registers a camera/video source
+Type: Integration
+Input/Steps: Create the fixture camera/source as Admin; full source payload is not retained.
+Expected Result: HTTP 201.
+Actual Result: Camera creation response HTTP 201.
+Status: Pass
+Source test script: backend/test_incident_persistence.py
+Evidence: existing_tests.txt; test_incident_persistence.py:515
+Execution evidence: L515: Assertion completed successfully (1 evaluation(s))
+
+Test Case ID: TC-UC06-02
+Title: Admin removes a camera/video source
+Type: Integration
+Input/Steps: DELETE /admin/cameras/{created_camera.id} as Admin.
+Expected Result: HTTP 200.
+Actual Result: HTTP 200.
+Status: Pass
+Source test script: backend/test_incident_persistence.py
+Evidence: existing_tests.txt; test_incident_persistence.py:541
+Execution evidence: L541: Assertion completed successfully (1 evaluation(s))
+
+Test Case ID: TC-UC06-03
+Title: Obtain a decodable camera snapshot from a fixture file
+Type: Integration
+Input/Steps: Request the authenticated snapshot of the generated test-video source and decode its bytes.
+Expected Result: HTTP 200; image/jpeg; decoded dimensions 90 x 160 pixels.
+Actual Result: HTTP 200, image/jpeg, successfully decoded to 90 x 160 pixels.
+Status: Pass
+Source test script: backend/test_restricted_zones.py
+Evidence: existing_tests.txt; test_restricted_zones.py:205, test_restricted_zones.py:206, test_restricted_zones.py:208
+Execution evidence: L205: Assertion completed successfully (1 evaluation(s)); L206: Assertion completed successfully (1 evaluation(s)); L208: Assertion completed successfully (1 evaluation(s))
+
+Test Case ID: TC-UC06-04
+Title: Report a broken camera source gracefully
+Type: Integration
+Input/Steps: Request a snapshot for the broken-source camera fixture as Admin.
+Expected Result: HTTP 503.
+Actual Result: HTTP 503.
+Status: Pass
+Source test script: backend/test_restricted_zones.py
+Evidence: existing_tests.txt; test_restricted_zones.py:209
+Execution evidence: L209: Assertion completed successfully (1 evaluation(s))
+
+Coverage / pending items:
+- Pending manual: physical webcam and real RTSP/IP sources, device availability and camera/source management UI. Executed media checks used generated files.
+
+==========================================================================================
+UC-07: Detect PPE and Restricted Area Violations
+
+Test Case ID: TC-UC07-01
+Title: Recognize missing helmet and vest in a close-up
+Type: Unit
+Input/Steps: Analyze the recorded head-and-shoulders detection fixture.
+Expected Result: Missing items exactly helmet and vest.
+Actual Result: Missing items were helmet and vest.
+Status: Pass
+Source test script: backend/test_glove_visibility.py
+Evidence: existing_tests.txt; test_glove_visibility.py:23
+Execution evidence: L23: Assertion completed successfully (1 evaluation(s))
+
+Test Case ID: TC-UC07-02
+Title: Recognize all three missing PPE items when visible
+Type: Unit
+Input/Steps: Analyze the recorded whole-body fixture without PPE.
+Expected Result: Missing helmet, vest and gloves; no items marked not visible.
+Actual Result: Missing items were helmet, vest and gloves; not-visible list was empty.
+Status: Pass
+Source test script: backend/test_glove_visibility.py
+Evidence: existing_tests.txt; test_glove_visibility.py:28
+Execution evidence: L28: Assertion completed successfully (1 evaluation(s))
+
+Test Case ID: TC-UC07-03
+Title: Classify people inside and outside a saved restricted polygon
+Type: Integration
+Input/Steps: Load the fixture's persisted zones and analyze the recorded inside/outside person positions.
+Expected Result: Inside person belongs to Heavy Machinery; outside person belongs to no zone.
+Actual Result: Inside-zone name was Heavy Machinery; outside-zone ID list was empty.
+Status: Pass
+Source test script: backend/test_restricted_zones.py
+Evidence: existing_tests.txt; test_restricted_zones.py:227, test_restricted_zones.py:228
+Execution evidence: L227: Assertion completed successfully (1 evaluation(s)); L228: Assertion completed successfully (1 evaluation(s))
+
+Test Case ID: TC-UC07-04
+Title: Apply restricted-zone temporal confirmation
+Type: Integration
+Input/Steps: Feed the recorded persisted-zone occupancy into the temporal engine, including its 1.4-second check.
+Expected Result: No event at the recorded 1.4-second check; confirmed event identifies the saved Heavy Machinery zone.
+Actual Result: No early event; confirmed event carried the saved zone ID and Heavy Machinery name.
+Status: Pass
+Source test script: backend/test_restricted_zones.py
+Evidence: existing_tests.txt; test_restricted_zones.py:231, test_restricted_zones.py:233
+Execution evidence: L231: Assertion completed successfully (1 evaluation(s)); L233: Assertion completed successfully (1 evaluation(s))
+
+Coverage / pending items:
+- Pending manual: real YOLO/model inference on camera/video and end-to-end PPE/zone detection. Executed checks used supplied detections or deterministic/stubbed processing, not model-accuracy evidence.
+
+==========================================================================================
+UC-08: Automatically Record Incidents
+
+Test Case ID: TC-UC08-01
+Title: Persist an AI PPE incident with relationships and missing items
+Type: Integration
+Input/Steps: Persist the recorded PPE incident payload in the isolated database.
+Expected Result: New incident created; camera/location references match fixtures; missing items helmet and gloves.
+Actual Result: Creation succeeded, camera/location references matched, and helmet/gloves were stored.
+Status: Pass
+Source test script: backend/test_incident_persistence.py
+Evidence: existing_tests.txt; test_incident_persistence.py:206, test_incident_persistence.py:207, test_incident_persistence.py:208, test_incident_persistence.py:211
+Execution evidence: L206: Assertion completed successfully (1 evaluation(s)); L207: Assertion completed successfully (1 evaluation(s)); L208: Assertion completed successfully (1 evaluation(s)); L211: Assertion completed successfully (1 evaluation(s))
+
+Test Case ID: TC-UC08-02
+Title: Avoid duplicate recording of an incident UUID
+Type: Integration
+Input/Steps: Persist the same recorded incident UUID again.
+Expected Result: No second creation; existing row returned; UUID count remains one.
+Actual Result: Duplicate was not created; original row ID returned and database count was one.
+Status: Pass
+Source test script: backend/test_incident_persistence.py
+Evidence: existing_tests.txt; test_incident_persistence.py:217, test_incident_persistence.py:218, test_incident_persistence.py:219
+Execution evidence: L217: Assertion completed successfully (1 evaluation(s)); L218: Assertion completed successfully (1 evaluation(s)); L219: Assertion completed successfully (1 evaluation(s))
+
+Test Case ID: TC-UC08-03
+Title: Persist a restricted-area incident
+Type: Integration
+Input/Steps: Persist the recorded restricted-zone incident payload.
+Expected Result: New row; no missing PPE items; zone ID zone_1 and name Restricted Area.
+Actual Result: New row created with empty missing-items list, zone_1 and Restricted Area.
+Status: Pass
+Source test script: backend/test_incident_persistence.py
+Evidence: existing_tests.txt; test_incident_persistence.py:232, test_incident_persistence.py:233, test_incident_persistence.py:234, test_incident_persistence.py:235
+Execution evidence: L232: Assertion completed successfully (1 evaluation(s)); L233: Assertion completed successfully (1 evaluation(s)); L234: Assertion completed successfully (1 evaluation(s)); L235: Assertion completed successfully (1 evaluation(s))
+
+Test Case ID: TC-UC08-04
+Title: Deliver incidents to the sink and tolerate a simulated sink failure
+Type: Unit
+Input/Steps: Invoke the stubbed incident-manager/sink callback, then the existing failing-sink scenario.
+Expected Result: Generated incident is returned/delivered; simulated sink failure does not prevent incident return.
+Actual Result: Generated incident and serialized payload matched; failing-sink call still returned the incident.
+Status: Pass
+Source test script: backend/test_incident_persistence.py
+Evidence: existing_tests.txt; test_incident_persistence.py:582, test_incident_persistence.py:583, test_incident_persistence.py:590
+Execution evidence: L582: Assertion completed successfully (1 evaluation(s)); L583: Assertion completed successfully (1 evaluation(s)); L590: Assertion completed successfully (1 evaluation(s))
+
+Coverage / pending items:
+- Pending automated: optional configured-PostgreSQL persistence checks remain Blocked in the source report.
+- Pending manual/automated: live-model-to-database recording and unavailable evidence-storage behavior; sink-callback resilience is not evidence of storage retry/replay.
+
+==========================================================================================
+UC-09: Receive Alerts
+
+Test Case ID: TC-UC09-01
+Title: Officer receives a detailed high-priority in-app alert
+Type: Integration
+Input/Steps: Read the notification created by the recorded critical PPE incident.
+Expected Result: Incident notification, CRITICAL severity, incident link, missing-gloves message and camera name.
+Actual Result: All fields matched, including Missing gloves and Gate Cam.
+Status: Pass
+Source test script: backend/test_workflows.py
+Evidence: existing_tests.txt; test_workflows.py:133, test_workflows.py:134
+Execution evidence: L133: Assertion completed successfully (1 evaluation(s)); L134: Assertion completed successfully (1 evaluation(s))
+
+Test Case ID: TC-UC09-02
+Title: Workers receive location-relevant violation notifications
+Type: Integration
+Input/Steps: Read worker safety alerts after the recorded incidents at different locations.
+Expected Result: Exactly two alerts for the fixture worker.
+Actual Result: Two relevant worker alerts were observed.
+Status: Pass
+Source test script: backend/test_workflows.py
+Evidence: existing_tests.txt; test_workflows.py:136
+Execution evidence: L136: Assertion completed successfully (1 evaluation(s))
+
+Test Case ID: TC-UC09-03
+Title: Capture an officer incident email
+Type: Integration
+Input/Steps: Record a HIGH PPE violation and inspect the captured email transport.
+Expected Result: Recipient officer@t.local; subject [VisionGuard] HIGH: PPE violation at Site A.
+Actual Result: Captured recipient and subject matched; no real email was sent.
+Status: Pass
+Source test script: backend/test_compliance_alerts.py
+Evidence: existing_tests.txt; test_compliance_alerts.py:113, test_compliance_alerts.py:114
+Execution evidence: L113: Assertion completed successfully (1 evaluation(s)); L114: Assertion completed successfully (1 evaluation(s))
+
+Test Case ID: TC-UC09-04
+Title: Suppress repeated or below-threshold incident emails
+Type: Integration
+Input/Steps: Run the recorded email cooldown/minimum-severity scenario after its first alert.
+Expected Result: Captured outbox stays at one message.
+Actual Result: Captured outbox contained one message.
+Status: Pass
+Source test script: backend/test_compliance_alerts.py
+Evidence: existing_tests.txt; test_compliance_alerts.py:213
+Execution evidence: L213: Assertion completed successfully (1 evaluation(s))
+
+Coverage / pending items:
+- Pending manual: real SMTP delivery and browser notification rendering. All executed email evidence used captured transport.
+
+==========================================================================================
+UC-10: Monitor Live Video Feed
+
+Test Case ID: TC-UC10-01
+Title: Issue camera-scoped stream credentials
+Type: Integration
+Input/Steps: Request the fixture camera stream URL and inspect the returned token claims.
+Expected Result: HTTP 200; token purpose camera_stream; camera ID matches requested fixture.
+Actual Result: HTTP 200; purpose and camera ID matched.
+Status: Pass
+Source test script: backend/test_incident_persistence.py
+Evidence: existing_tests.txt; test_incident_persistence.py:281, test_incident_persistence.py:285, test_incident_persistence.py:286
+Execution evidence: L281: Assertion completed successfully (1 evaluation(s)); L285: Assertion completed successfully (1 evaluation(s)); L286: Assertion completed successfully (1 evaluation(s))
+
+Test Case ID: TC-UC10-02
+Title: Reject offline and unavailable stream sources
+Type: Integration
+Input/Steps: Request stream URLs for the offline-camera and unavailable-camera fixtures.
+Expected Result: Offline HTTP 409; unavailable HTTP 503.
+Actual Result: Responses were HTTP 409 and HTTP 503 respectively.
+Status: Pass
+Source test script: backend/test_incident_persistence.py
+Evidence: existing_tests.txt; test_incident_persistence.py:288, test_incident_persistence.py:292
+Execution evidence: L288: Assertion completed successfully (1 evaluation(s)); L292: Assertion completed successfully (1 evaluation(s))
+
+Test Case ID: TC-UC10-03
+Title: Generate and close an MJPEG stream from a fixture video
+Type: Integration
+Input/Steps: Read a chunk from the generated-file stream helper and close the generator.
+Expected Result: Multipart JPEG header and JPEG markers; capture released after close.
+Actual Result: Chunk contained the expected header/markers and capture was no longer open.
+Status: Pass
+Source test script: backend/test_incident_persistence.py
+Evidence: existing_tests.txt; test_incident_persistence.py:309, test_incident_persistence.py:310, test_incident_persistence.py:312
+Execution evidence: L309: Assertion completed successfully (1 evaluation(s)); L310: Assertion completed successfully (1 evaluation(s)); L312: Assertion completed successfully (1 evaluation(s))
+
+Coverage / pending items:
+- Pending manual: browser live-feed rendering with real camera/RTSP and AI overlays; the whole AI-monitor script was excluded in the supplied report.
+- Stream-token and generated-file helper checks do not establish a complete browser/live-camera workflow.
+
+==========================================================================================
+UC-11: View Safety Incidents
+
+Test Case ID: TC-UC11-01
+Title: Sort incidents by date asc
+Type: Integration
+Input/Steps: {"records": [["Bravo", "2026-10-01T12:00:00+00:00", "PPE_VIOLATION", "High", ["helmet"]], ["Alpha", "2026-10-02T12:00:00+00:00", "RESTRICTED_ZONE_VIOLATION", "Low", []], ["Charlie", "2026-10-02T13:00:00+00:00", "PPE_VIOLATION", "Critical", ["vest", "gloves"]], ["Alpha", "2026-10-03T12:00:00+00:00", "PPE_VIOLATION", "Medium", ["gloves"]], ["Bravo", "2026-10-03T14:00:00+00:00", "RESTRICTED_ZONE_VIOLATION", "Critical", []], ["Alpha", "2026-10-02T15:00:00+00:00", "PPE_VIOLATION", "Low", ["helmet"]]], "query": {"sort_by": "date", "sort_order": "asc"}}
+Expected Result: {"http": 200, "ids": [1, 2, 3, 6, 4, 5]}
+Actual Result: {"http": 200, "ids": [1, 2, 3, 6, 4, 5]}
+Status: Pass
+Source test script: backend/test_new_feature_incident_reports.py
+Evidence: new_features_tests.txt; original test ID INC-SORT-01
+
+Test Case ID: TC-UC11-02
+Title: Sort incidents by severity desc
+Type: Integration
+Input/Steps: {"records": [["Bravo", "2026-10-01T12:00:00+00:00", "PPE_VIOLATION", "High", ["helmet"]], ["Alpha", "2026-10-02T12:00:00+00:00", "RESTRICTED_ZONE_VIOLATION", "Low", []], ["Charlie", "2026-10-02T13:00:00+00:00", "PPE_VIOLATION", "Critical", ["vest", "gloves"]], ["Alpha", "2026-10-03T12:00:00+00:00", "PPE_VIOLATION", "Medium", ["gloves"]], ["Bravo", "2026-10-03T14:00:00+00:00", "RESTRICTED_ZONE_VIOLATION", "Critical", []], ["Alpha", "2026-10-02T15:00:00+00:00", "PPE_VIOLATION", "Low", ["helmet"]]], "query": {"sort_by": "severity", "sort_order": "desc"}}
+Expected Result: {"http": 200, "ids": [5, 3, 1, 4, 6, 2]}
+Actual Result: {"http": 200, "ids": [5, 3, 1, 4, 6, 2]}
+Status: Pass
+Source test script: backend/test_new_feature_incident_reports.py
+Evidence: new_features_tests.txt; original test ID INC-SORT-08
+
+Test Case ID: TC-UC11-03
+Title: Filter incident listing by combined filters
+Type: Integration
+Input/Steps: {"date_from": "2026-10-02T00:00:00Z", "date_to": "2026-10-02T23:59:59.999999Z", "department": "Production", "location_id": 1, "incident_type": "PPE_VIOLATION"}
+Expected Result: {"http": 200, "ids": [6]}
+Actual Result: {"http": 200, "ids": [6]}
+Status: Pass
+Source test script: backend/test_new_feature_incident_reports.py
+Evidence: new_features_tests.txt; original test ID INC-FILTER-05
+
+Test Case ID: TC-UC11-04
+Title: CSV applies combined filters
+Type: Integration
+Input/Steps: {"date_from": "2026-10-02T00:00:00Z", "date_to": "2026-10-02T23:59:59.999999Z", "department": "Production", "location_id": 1, "incident_type": "PPE_VIOLATION"}
+Expected Result: {"http": 200, "ids": [6], "rows_match_source": true}
+Actual Result: {"http": 200, "ids": [6], "rows_match_source": true}
+Status: Pass
+Source test script: backend/test_new_feature_incident_reports.py
+Evidence: new_features_tests.txt; original test ID INC-CSV-FILTER-05
+
+Coverage / pending items:
+- Representative selections only; the new-features report also records the other sort directions/fields, individual filters and CSV checks.
+
+==========================================================================================
+UC-12: Review Incident Evidence
+
+Test Case ID: TC-UC12-01
+Title: Retrieve authenticated incident evidence
+Type: Integration
+Input/Steps: Request the fixture incident's evidence endpoint with officer authorization.
+Expected Result: HTTP 200; image/jpeg content type; nonempty content.
+Actual Result: HTTP 200, JPEG content type and nonempty evidence bytes.
+Status: Pass
+Source test script: backend/test_incident_persistence.py
+Evidence: existing_tests.txt; test_incident_persistence.py:347, test_incident_persistence.py:348, test_incident_persistence.py:349
+Execution evidence: L347: Assertion completed successfully (1 evaluation(s)); L348: Assertion completed successfully (1 evaluation(s)); L349: Assertion completed successfully (1 evaluation(s))
+
+Test Case ID: TC-UC12-02
+Title: Retrieve evidence using its signed URL
+Type: Integration
+Input/Steps: Request the snapshot URL returned by the recorded incident response.
+Expected Result: HTTP 200.
+Actual Result: Signed evidence request returned HTTP 200.
+Status: Pass
+Source test script: backend/test_incident_persistence.py
+Evidence: existing_tests.txt; test_incident_persistence.py:351
+Execution evidence: L351: Assertion completed successfully (1 evaluation(s))
+
+Test Case ID: TC-UC12-03
+Title: Deny evidence access without credentials
+Type: Integration
+Input/Steps: Request /officer/incidents/{ppe_db_id}/evidence without authorization.
+Expected Result: HTTP 401.
+Actual Result: HTTP 401.
+Status: Pass
+Source test script: backend/test_incident_persistence.py
+Evidence: existing_tests.txt; test_incident_persistence.py:353
+Execution evidence: L353: Assertion completed successfully (1 evaluation(s))
+
+Test Case ID: TC-UC12-04
+Title: Reject an evidence path-traversal reference
+Type: Integration
+Input/Steps: Request evidence for the fixture incident with a malicious/traversal reference.
+Expected Result: HTTP 404; file not exposed.
+Actual Result: HTTP 404.
+Status: Pass
+Source test script: backend/test_incident_persistence.py
+Evidence: existing_tests.txt; test_incident_persistence.py:358
+Execution evidence: L358: Assertion completed successfully (1 evaluation(s))
+
+Coverage / pending items:
+- Pending manual: evidence display/download in the browser; API retrieval does not verify visual correctness.
+
+==========================================================================================
+UC-13: Assign Corrective Actions
+
+Test Case ID: TC-UC13-01
+Title: Assign a corrective action to a worker
+Type: Integration
+Input/Steps: Create the recorded action assigned to Worker One.
+Expected Result: HTTP 201; assignee_name Worker One.
+Actual Result: HTTP 201; assignee name matched.
+Status: Pass
+Source test script: backend/test_workflows.py
+Evidence: existing_tests.txt; test_workflows.py:146
+Execution evidence: L146: Assertion completed successfully (1 evaluation(s))
+
+Test Case ID: TC-UC13-02
+Title: Reject an action assigned to a nonexistent user
+Type: Integration
+Input/Steps: Submit the recorded corrective-action request with a missing-assignee fixture.
+Expected Result: HTTP 404.
+Actual Result: HTTP 404.
+Status: Pass
+Source test script: backend/test_incident_persistence.py
+Evidence: existing_tests.txt; test_incident_persistence.py:394
+Execution evidence: L394: Assertion completed successfully (1 evaluation(s))
+
+Test Case ID: TC-UC13-03
+Title: Prevent a worker updating another worker's task
+Type: Integration
+Input/Steps: PATCH the recorded task to Resolved using other_header.
+Expected Result: HTTP 404.
+Actual Result: HTTP 404.
+Status: Pass
+Source test script: backend/test_workflows.py
+Evidence: existing_tests.txt; test_workflows.py:155
+Execution evidence: L155: Assertion completed successfully (1 evaluation(s))
+
+Test Case ID: TC-UC13-04
+Title: Resolve a task and its associated incident
+Type: Integration
+Input/Steps: Resolve the task using the assigned worker credentials, then read its incident.
+Expected Result: Task HTTP 200 and Resolved; incident status resolved.
+Actual Result: Task response was HTTP 200/Resolved and incident status was resolved.
+Status: Pass
+Source test script: backend/test_workflows.py
+Evidence: existing_tests.txt; test_workflows.py:157, test_workflows.py:158
+Execution evidence: L157: Assertion completed successfully (1 evaluation(s)); L158: Assertion completed successfully (1 evaluation(s))
+
+Coverage / pending items:
+- Pending manual: corrective-action assignment and status controls in the browser.
+
+==========================================================================================
+UC-14: View Assigned Locations
+Executed representative cases: none directly evidenced.
+
+Coverage / pending items:
+- No direct executed test of the worker assigned-locations/assignments listing is recorded in either report.
+- Related evidence only: LOC-02 verifies assignment preservation; test_incident_persistence.py:421,428 verifies instruction scoping, not the locations view. These are not counted as passed UC-14 view cases.
+- Pending automated/manual: list only the signed-in worker's assigned locations and verify location details.
+- Pending automated/manual: verify the no-assignment empty state.
+- Pending automated/manual: verify assign/unassign changes and location edits are reflected in worker location/dashboard views.
+
+==========================================================================================
+UC-15: View Safety Instructions
+
+Test Case ID: TC-UC15-01
+Title: Show a rule-published safety instruction
+Type: Integration
+Input/Steps: Read instructions after publishing the recorded Gloves rule.
+Expected Result: One instruction titled Gloves Required at Site A; guidance Must wear Gloves.
+Actual Result: The instruction title/count and guidance matched.
+Status: Pass
+Source test script: backend/test_workflows.py
+Evidence: existing_tests.txt; test_workflows.py:93, test_workflows.py:95
+Execution evidence: L93: Assertion completed successfully (1 evaluation(s)); L95: Assertion completed successfully (1 evaluation(s))
+
+Test Case ID: TC-UC15-02
+Title: Scope safety instructions to assigned locations
+Type: Integration
+Input/Steps: Read worker instructions in the recorded assigned/unassigned-location fixture.
+Expected Result: All returned location IDs equal the assigned location; denied instruction absent.
+Actual Result: Only the assigned location was represented; denied instruction was excluded.
+Status: Pass
+Source test script: backend/test_incident_persistence.py
+Evidence: existing_tests.txt; test_incident_persistence.py:421, test_incident_persistence.py:428
+Execution evidence: L421: Assertion completed successfully (1 evaluation(s)); L428: Assertion completed successfully (4 evaluation(s))
+
+Test Case ID: TC-UC15-03
+Title: Persist instruction acknowledgement idempotently
+Type: Integration
+Input/Steps: Acknowledge the allowed instruction twice using worker credentials.
+Expected Result: Both HTTP 200; first created=true, repeat created=false; same acknowledgement ID.
+Actual Result: Both requests succeeded with the expected flags and matching acknowledgement ID.
+Status: Pass
+Source test script: backend/test_incident_persistence.py
+Evidence: existing_tests.txt; test_incident_persistence.py:434, test_incident_persistence.py:435, test_incident_persistence.py:441, test_incident_persistence.py:442, test_incident_persistence.py:443
+Execution evidence: L434: Assertion completed successfully (1 evaluation(s)); L435: Assertion completed successfully (1 evaluation(s)); L441: Assertion completed successfully (1 evaluation(s)); L442: Assertion completed successfully (1 evaluation(s)); L443: Assertion completed successfully (1 evaluation(s))
+
+Test Case ID: TC-UC15-04
+Title: Reject out-of-scope and non-worker acknowledgements
+Type: Integration
+Input/Steps: Run forbidden-location and officer acknowledgement requests.
+Expected Result: HTTP 403 for both requests.
+Actual Result: Both responses were HTTP 403.
+Status: Pass
+Source test script: backend/test_incident_persistence.py
+Evidence: existing_tests.txt; test_incident_persistence.py:463, test_incident_persistence.py:468
+Execution evidence: L463: Assertion completed successfully (1 evaluation(s)); L468: Assertion completed successfully (1 evaluation(s))
+
+Coverage / pending items:
+- Pending manual: safety-instruction rendering and acknowledgement controls in the browser.
+
+==========================================================================================
+Additional Module: Compliance Management
+
+Test Case ID: TC-CMP-01
+Title: Automatically update incident-based daily compliance
+Type: Integration
+Input/Steps: Read compliance after the recorded PPE incident is persisted.
+Expected Result: One total/PPE violation; status pending; automatic status source.
+Actual Result: Violation counts were one, status pending and source auto.
+Status: Pass
+Source test script: backend/test_compliance_alerts.py
+Evidence: existing_tests.txt; test_compliance_alerts.py:109, test_compliance_alerts.py:110
+Execution evidence: L109: Assertion completed successfully (1 evaluation(s)); L110: Assertion completed successfully (1 evaluation(s))
+
+Test Case ID: TC-CMP-02
+Title: Generate daily records without duplication
+Type: Integration
+Input/Steps: Generate records for the recorded monitored locations, then generate again.
+Expected Result: HTTP 200 with two records; locations Site A and Store; repeated generation leaves two records.
+Actual Result: HTTP 200/generated=2; location set matched; record count remained two.
+Status: Pass
+Source test script: backend/test_compliance_alerts.py
+Evidence: existing_tests.txt; test_compliance_alerts.py:119, test_compliance_alerts.py:121, test_compliance_alerts.py:126
+Execution evidence: L119: Assertion completed successfully (1 evaluation(s)); L121: Assertion completed successfully (1 evaluation(s)); L126: Assertion completed successfully (1 evaluation(s))
+
+Test Case ID: TC-CMP-03
+Title: Calculate incident-based compliant-record statistics
+Type: Integration
+Input/Steps: Read statistics for the recorded two-location compliance fixture.
+Expected Result: 1 compliant, 0 non-compliant, 1 pending, 2 records, 1 violation; compliant-record rate 50.0%.
+Actual Result: The recorded statistics matched these values; percentage describes records, not PPE usage.
+Status: Pass
+Source test script: backend/test_compliance_alerts.py
+Evidence: existing_tests.txt; test_compliance_alerts.py:133
+Execution evidence: L133: Assertion completed successfully (1 evaluation(s))
+
+Test Case ID: TC-CMP-04
+Title: Preserve an officer override and restore automatic status
+Type: Integration
+Input/Steps: After the recorded officer override and another incident, inspect status, then switch back to auto.
+Expected Result: Two violations; reviewed status compliant while auto_status pending; restoring auto yields pending/auto.
+Actual Result: Override survived the additional incident; restoration returned pending with automatic source.
+Status: Pass
+Source test script: backend/test_compliance_alerts.py
+Evidence: existing_tests.txt; test_compliance_alerts.py:159, test_compliance_alerts.py:161
+Execution evidence: L159: Assertion completed successfully (1 evaluation(s)); L161: Assertion completed successfully (1 evaluation(s))
+
+Coverage / pending items:
+- Metrics are incident/record based, including officer overrides. No PPE usage percentage or verified monitoring coverage is established.
+- Pending manual: compliance page rendering/review controls; configured-data release audit remains Blocked.
+
+==========================================================================================
+Additional Module: Reporting and Analytics
+
+Test Case ID: TC-RPT-01
+Title: Daily helmet, safety-vest and glove trends count multi-item incidents correctly
+Type: Integration
+Input/Steps: {"fixture": "8 incidents across three locations; one PPE incident has no item category"}
+Expected Result: {"2026-10-01": {"helmet": 2, "vest": 1, "gloves": 2, "ppe_incidents": 3}, "2026-10-02": {"helmet": 1, "vest": 1, "gloves": 1, "ppe_incidents": 2}, "2026-10-03": {"helmet": 0, "vest": 0, "gloves": 0, "ppe_incidents": 0}}
+Actual Result: {"2026-10-01": {"helmet": 2, "vest": 1, "gloves": 2, "ppe_incidents": 3}, "2026-10-02": {"helmet": 1, "vest": 1, "gloves": 1, "ppe_incidents": 2}, "2026-10-03": {"helmet": 0, "vest": 0, "gloves": 0, "ppe_incidents": 0}}
+Status: Pass
+Source test script: backend/test_new_feature_analytics.py
+Evidence: new_features_tests.txt; original test ID ANA-01
+
+Test Case ID: TC-RPT-02
+Title: Daily restricted-area trends count stored entry incidents
+Type: Integration
+Input/Steps: {"fixture": "one restricted incident on each of Oct 1 and Oct 2"}
+Expected Result: {"2026-10-01": {"restricted": 1}, "2026-10-02": {"restricted": 1}, "2026-10-03": {"restricted": 0}}
+Actual Result: {"2026-10-01": {"restricted": 1}, "2026-10-02": {"restricted": 1}, "2026-10-03": {"restricted": 0}}
+Status: Pass
+Source test script: backend/test_new_feature_analytics.py
+Evidence: new_features_tests.txt; original test ID ANA-02
+
+Test Case ID: TC-RPT-03
+Title: Incident-based status trends include the recorded officer override
+Type: Integration
+Input/Steps: {"fixture": "5 compliance records, one officer override"}
+Expected Result: {"2026-10-01": {"compliance_records": 2, "compliant": 0, "pending": 1, "non_compliant": 1, "officer_overrides": 0}, "2026-10-02": {"compliance_records": 2, "compliant": 1, "pending": 1, "non_compliant": 0, "officer_overrides": 1}, "2026-10-03": {"compliance_records": 1, "compliant": 1, "pending": 0, "non_compliant": 0, "officer_overrides": 0}}
+Actual Result: {"2026-10-01": {"compliance_records": 2, "compliant": 0, "pending": 1, "non_compliant": 1, "officer_overrides": 0}, "2026-10-02": {"compliance_records": 2, "compliant": 1, "pending": 1, "non_compliant": 0, "officer_overrides": 1}, "2026-10-03": {"compliance_records": 1, "compliant": 1, "pending": 0, "non_compliant": 0, "officer_overrides": 0}}
+Status: Pass
+Source test script: backend/test_new_feature_analytics.py
+Evidence: new_features_tests.txt; original test ID ANA-03
+
+Test Case ID: TC-RPT-04
+Title: Analytical CSV applies combined filters and preserves exact metric values
+Type: Integration
+Input/Steps: {"date_from": "2026-10-02", "date_to": "2026-10-02", "department": "Production", "location_id": 1}
+Expected Result: {"http": 200, "utf8_bom": true, "rows": [{"date": "2026-10-02", "location_id": 1, "location": "Alpha", "department": "Production", "incidents": 2, "ppe_incidents": 2, "helmet": 1, "vest": 1, "gloves": 1, "uncategorized_ppe": 1, "restricted": 0, "other_incidents": 0, "compliance_records": 1, "compliant": 1, "pending": 0, "non_compliant": 0, "other_status": 0, "officer_overrides": 1}]}
+Actual Result: {"http": 200, "utf8_bom": true, "rows": [{"date": "2026-10-02", "location_id": 1, "location": "Alpha", "department": "Production", "incidents": 2, "ppe_incidents": 2, "helmet": 1, "vest": 1, "gloves": 1, "uncategorized_ppe": 1, "restricted": 0, "other_incidents": 0, "compliance_records": 1, "compliant": 1, "pending": 0, "non_compliant": 0, "other_status": 0, "officer_overrides": 1}]}
+Status: Pass
+Source test script: backend/test_new_feature_analytics.py
+Evidence: new_features_tests.txt; original test ID ANA-CSV-04
+
+Coverage / pending items:
+- ANA-CSV-04 verifies date+department+location filtered analytic values. Additional executed frequency/filter checks ANA-04 and ANA-FILTER-01..04 remain in the source report but are omitted here for brevity.
+- Pending manual: analytics chart rendering and browser CSV download. No real-camera/model or PPE usage-rate claim is made.
+
+==========================================================================================
+Catalogue summary: 62 representative executed scenario selections; all supported by recorded Pass evidence.
+16 groups contain executed selections (3-4 per group); UC-14 has no direct executed location-view coverage.
+Pending coverage notes are not executed cases and have no Pass status.
+Blocked source evidence remains blocked: 8 optional PostgreSQL assertions and 1 configured-data release audit.
+No application code, tests or SRS were read or changed while preparing this catalogue.

@@ -1,13 +1,15 @@
+import csv
 import datetime
-from typing import List, Optional
+import io
+from typing import List, Literal, Optional
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query
 from fastapi.responses import FileResponse, Response, StreamingResponse
 import jwt
 from starlette.concurrency import run_in_threadpool
-from sqlalchemy import func, or_
-from sqlalchemy.orm import Session
+from sqlalchemy import case, func, or_
+from sqlalchemy.orm import Session, joinedload
 
 from database import get_db
 import models
@@ -130,20 +132,29 @@ def get_stats(db: Session = Depends(get_db), payload=Depends(require_officer)):
 
 
 # -- Incidents -------------------------------------------------------------
-@router.get("/incidents", response_model=List[schemas.IncidentResponse])
-def list_incidents(
+def incident_report_query(
     status: Optional[str] = Query(None),
     severity: Optional[str] = Query(None),
     location: Optional[str] = Query(None),
+    location_id: Optional[int] = Query(None),
+    department: Optional[str] = Query(None),
     incident_type: Optional[str] = Query(None),
     camera: Optional[str] = Query(None),
     date_from: Optional[datetime.datetime] = Query(None),
     date_to: Optional[datetime.datetime] = Query(None),
-    limit: Optional[int] = Query(None, ge=1, le=500),
+    sort_by: Literal["date", "location", "violation_type", "severity"] = Query("date"),
+    sort_order: Literal["asc", "desc"] = Query("desc"),
     db: Session = Depends(get_db),
     payload=Depends(require_officer),
 ):
-    query = db.query(models.Incident).order_by(models.Incident.detected_at.desc())
+    if date_from and date_to:
+        start = date_from.replace(tzinfo=datetime.timezone.utc) if date_from.tzinfo is None else date_from
+        end = date_to.replace(tzinfo=datetime.timezone.utc) if date_to.tzinfo is None else date_to
+        if start > end:
+            raise HTTPException(status_code=422, detail="From date must be on or before To date")
+    query = db.query(models.Incident).outerjoin(models.Location).options(
+        joinedload(models.Incident.location_rel), joinedload(models.Incident.camera),
+    )
     if status:
         query = query.filter(func.lower(models.Incident.status) == status.lower())
     if severity:
@@ -162,12 +173,77 @@ def list_incidents(
     if date_to:
         query = query.filter(models.Incident.detected_at <= date_to)
     if location:
-        query = query.outerjoin(models.Location).filter(
+        query = query.filter(
             func.lower(models.Location.name).contains(location.lower())
         )
+    if location_id is not None:
+        query = query.filter(models.Incident.location_id == location_id)
+    if department:
+        query = query.filter(func.lower(models.Location.department) == department.strip().lower())
+    sort_column = {
+        "date": models.Incident.detected_at,
+        "location": func.lower(models.Location.name),
+        "violation_type": func.upper(models.Incident.violation_type),
+        "severity": case(
+            (func.upper(models.Incident.severity_level) == "LOW", 1),
+            (func.upper(models.Incident.severity_level) == "MEDIUM", 2),
+            (func.upper(models.Incident.severity_level) == "HIGH", 3),
+            (func.upper(models.Incident.severity_level) == "CRITICAL", 4),
+            else_=None,
+        ),
+    }[sort_by]
+    order = sort_column.asc() if sort_order == "asc" else sort_column.desc()
+    tie_breaker = models.Incident.id.asc() if sort_order == "asc" else models.Incident.id.desc()
+    return query.order_by(order.nullslast(), tie_breaker)
+
+
+@router.get("/incidents", response_model=List[schemas.IncidentResponse])
+def list_incidents(
+    limit: Optional[int] = Query(None, ge=1, le=500),
+    query=Depends(incident_report_query),
+):
     if limit:
         query = query.limit(limit)
     return [_incident_payload(incident) for incident in query.all()]
+
+
+@router.get("/incidents/export")
+def export_incidents(query=Depends(incident_report_query)):
+    """Export all matching incidents with the same filters, ordering and access checks."""
+
+    buffer = io.StringIO()
+    writer = csv.writer(buffer)
+    writer.writerow((
+        "Database ID", "Incident ID", "Detected at (UTC)", "Location", "Department",
+        "Camera", "Violation type", "Severity", "Status", "Missing PPE",
+        "Restricted zone", "Track ID", "Officer notes",
+    ))
+    for incident in query.all():
+        detected = incident.detected_at
+        if detected is not None:
+            if detected.tzinfo is None:
+                detected = detected.replace(tzinfo=datetime.timezone.utc)
+            detected = detected.astimezone(datetime.timezone.utc).isoformat()
+        values = (
+            incident.id, incident.incident_uuid or "", detected or "",
+            incident.location_rel.name if incident.location_rel else "Unknown",
+            (incident.location_rel.department or "") if incident.location_rel else "",
+            incident.camera.name if incident.camera else incident.camera_identifier or "",
+            incident.violation_type, incident.severity_level, incident.status,
+            ", ".join(incident.missing_items or []), incident.zone_name or incident.zone_id or "",
+            incident.track_id if incident.track_id is not None else "", incident.officer_notes or "",
+        )
+        # Quoting alone does not prevent spreadsheet formula execution.
+        writer.writerow([
+            "'" + value if isinstance(value, str) and value.lstrip()[:1] in ("=", "+", "-", "@") else value
+            for value in values
+        ])
+    filename = f"visionguard-incidents-{compliance_service.local_today().isoformat()}.csv"
+    return Response(
+        content=buffer.getvalue().encode("utf-8-sig"),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
 
 
 @router.get("/incidents/{incident_identifier}", response_model=schemas.IncidentDetailResponse)
@@ -677,14 +753,19 @@ def _parse_day(value: Optional[str], field: str) -> Optional[datetime.date]:
         raise HTTPException(status_code=422, detail=f"{field} must be a date (YYYY-MM-DD)")
 
 
-def _compliance_filters(status, location_id, date_from, date_to) -> dict:
+def _compliance_filters(status, location_id, date_from, date_to, department=None) -> dict:
     if status and status not in compliance_service.STATUSES:
         raise HTTPException(status_code=422, detail="status must be compliant, non-compliant, or pending")
+    start = _parse_day(date_from, "date_from")
+    end = _parse_day(date_to, "date_to")
+    if start and end and start > end:
+        raise HTTPException(status_code=422, detail="From date must be on or before To date")
     return {
         "status": status or None,
         "location_id": location_id,
-        "date_from": _parse_day(date_from, "date_from"),
-        "date_to": _parse_day(date_to, "date_to"),
+        "date_from": start,
+        "date_to": end,
+        "department": department,
     }
 
 
@@ -694,10 +775,11 @@ def list_compliance(
     location_id: Optional[int] = None,
     date_from: Optional[str] = None,
     date_to: Optional[str] = None,
+    department: Optional[str] = None,
     db: Session = Depends(get_db),
     payload=Depends(require_officer),
 ):
-    filters = _compliance_filters(status, location_id, date_from, date_to)
+    filters = _compliance_filters(status, location_id, date_from, date_to, department)
     return [compliance_service.record_payload(record) for record in compliance_service.filtered_records(db, **filters)]
 
 
@@ -707,10 +789,11 @@ def compliance_stats(
     location_id: Optional[int] = None,
     date_from: Optional[str] = None,
     date_to: Optional[str] = None,
+    department: Optional[str] = None,
     db: Session = Depends(get_db),
     payload=Depends(require_officer),
 ):
-    filters = _compliance_filters(status, location_id, date_from, date_to)
+    filters = _compliance_filters(status, location_id, date_from, date_to, department)
     return compliance_service.stats(compliance_service.filtered_records(db, **filters))
 
 
@@ -720,14 +803,43 @@ def export_compliance(
     location_id: Optional[int] = None,
     date_from: Optional[str] = None,
     date_to: Optional[str] = None,
+    department: Optional[str] = None,
     db: Session = Depends(get_db),
     payload=Depends(require_officer),
 ):
-    filters = _compliance_filters(status, location_id, date_from, date_to)
+    filters = _compliance_filters(status, location_id, date_from, date_to, department)
     records = compliance_service.filtered_records(db, **filters)
     filename = f"visionguard-compliance-{compliance_service.local_today().isoformat()}.csv"
     return Response(
         content=compliance_service.records_csv(records).encode("utf-8-sig"),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
+def _analytics_rows(
+    location_id: Optional[int] = None,
+    department: Optional[str] = None,
+    date_from: Optional[str] = None,
+    date_to: Optional[str] = None,
+    db: Session = Depends(get_db),
+    payload=Depends(require_officer),
+):
+    filters = _compliance_filters(None, location_id, date_from, date_to, department)
+    filters.pop("status")
+    return compliance_service.analytics_rows(db, **filters)
+
+
+@router.get("/compliance-records/analytics")
+def compliance_analytics(rows=Depends(_analytics_rows)):
+    return {"rows": rows}
+
+
+@router.get("/compliance-records/analytics/export")
+def export_compliance_analytics(rows=Depends(_analytics_rows)):
+    filename = f"visionguard-analytics-{compliance_service.local_today().isoformat()}.csv"
+    return Response(
+        content=compliance_service.analytics_csv(rows).encode("utf-8-sig"),
         media_type="text/csv; charset=utf-8",
         headers={"Content-Disposition": f'attachment; filename="{filename}"'},
     )
